@@ -185,9 +185,10 @@ final readonly class Verifier
         $versioned = false;
 
         foreach (explode(' ', $header) as $entry) {
-            [$version, $signature] = array_pad(explode(',', $entry, 2), 2, '');
+            $parts = explode(',', $entry, 2);
+            $signature = $parts[1] ?? '';
 
-            if ($version !== 'v1') {
+            if ($parts[0] !== 'v1') {
                 continue;
             }
 

@@ -60,6 +60,9 @@ final readonly class RetrySchedule
     /** How many attempts the schedule allows: one more than its delays. */
     public int $attempts;
 
+    /** The jitter in thousandths, so a delay moves by whole seconds. */
+    private int $permille;
+
     /**
      * @param array<int> $delays the seconds to wait after each failed attempt but the last, in order
      * @param float $jitter the share of a delay it may move by, each way
@@ -80,10 +83,11 @@ final readonly class RetrySchedule
         }
 
         if (!($jitter >= 0.0 && $jitter <= self::MAX_JITTER)) {
-            throw WebhookConfigurationException::invalidSchedule('the jitter must be 0 to ' . (string) self::MAX_JITTER);
+            throw WebhookConfigurationException::invalidSchedule('the jitter must be 0 to 0.5');
         }
 
         $this->attempts = count($this->delays) + 1;
+        $this->permille = (int) round($jitter * 1000.0);
     }
 
     /** The seconds to wait after the failed attempt, jitter included; null when it was the last one. */
@@ -91,18 +95,19 @@ final readonly class RetrySchedule
     {
         $delay = $attempt >= 1 ? ($this->delays[$attempt - 1] ?? null) : null;
 
-        if ($delay === null) {
-            return null;
-        }
-
-        $spread = (int) floor((float) $delay * $this->jitter);
-
-        return $spread === 0 ? $delay : $delay + $this->randomizer->getInt(-$spread, $spread);
+        return $delay === null ? null : $this->jittered($delay);
     }
 
     /** The longest delay without jitter, which bounds how long a Retry-After header can hold a message back. */
     public function longest(): int
     {
         return $this->delays === [] ? 0 : max($this->delays);
+    }
+
+    private function jittered(int $delay): int
+    {
+        $spread = intdiv($delay * $this->permille, 1000);
+
+        return $delay + $this->randomizer->getInt(-$spread, $spread);
     }
 }

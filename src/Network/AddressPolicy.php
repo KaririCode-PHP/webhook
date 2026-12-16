@@ -43,7 +43,7 @@ final readonly class AddressPolicy
     /** Ranges PHP's global-range filter accepts that are not public (ADR-004). */
     private const array NOT_PUBLIC = ['224.0.0.0/4', '192.88.99.0/24', 'ff00::/8', 'fec0::/10', '64:ff9b:1::/48', '3fff::/20', '5f00::/16'];
 
-    /** @var list<AddressRange> */
+    /** @var array<AddressRange> */
     private array $allowed;
 
     /** @var list<AddressRange> */
@@ -58,7 +58,7 @@ final readonly class AddressPolicy
      */
     public function __construct(string ...$allowedRanges)
     {
-        $this->allowed = array_map(self::range(...), array_values($allowedRanges));
+        $this->allowed = array_map(self::range(...), $allowedRanges);
         $this->notPublic = array_map(self::range(...), self::NOT_PUBLIC);
         $this->nat64 = self::range('64:ff9b::/96');
     }
@@ -66,11 +66,11 @@ final readonly class AddressPolicy
     /** Whether a webhook may be sent to the address, an IPv4 or IPv6 address in text form. */
     public function permits(string $address): bool
     {
-        if (filter_var($address, FILTER_VALIDATE_IP) === false) {
+        $packed = filter_var($address, FILTER_VALIDATE_IP) === false ? false : inet_pton($address);
+
+        if ($packed === false) {
             return false;
         }
-
-        $packed = (string) inet_pton($address);
 
         foreach ($this->allowed as $range) {
             if ($range->contains($packed)) {

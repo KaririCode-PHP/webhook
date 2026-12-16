@@ -25,6 +25,12 @@ final class SystemResolverTest extends TestCase
     }
 
     #[Test]
+    public function aLookupThatFailsWithAWarningResolvesToNothingQuietly(): void
+    {
+        self::assertSame([], new SystemResolver()->resolve(''));
+    }
+
+    #[Test]
     public function anAddressResolvesToItselfOnce(): void
     {
         self::assertSame(['127.0.0.1'], new SystemResolver()->resolve('127.0.0.1'));

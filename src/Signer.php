@@ -49,7 +49,7 @@ final readonly class Signer
 
         $timestamp = (string) $at->getTimestamp();
         $content = $message->id . '.' . $timestamp . '.' . $message->payload;
-        $signatures = array_map(static fn(Secret $secret): string => 'v1,' . $secret->sign($content), array_values($secrets));
+        $signatures = array_map(static fn(Secret $secret): string => 'v1,' . $secret->sign($content), $secrets);
 
         return [
             'webhook-id' => $message->id,

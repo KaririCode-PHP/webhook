@@ -69,8 +69,6 @@ final readonly class AddressRange
             return true;
         }
 
-        $mask = (0xFF << (8 - $rest)) & 0xFF;
-
-        return (ord($address[$whole]) & $mask) === (ord($this->network[$whole]) & $mask);
+        return ord($address[$whole]) >> (8 - $rest) === ord($this->network[$whole]) >> (8 - $rest);
     }
 }

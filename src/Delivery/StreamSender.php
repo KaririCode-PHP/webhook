@@ -117,17 +117,13 @@ final readonly class StreamSender implements Sender
      */
     private function connect(EndpointUrl $url, array $addresses, Deadline $deadline): HttpStream
     {
-        $failure = ConnectionFailedException::unresolved();
+        $address = array_shift($addresses);
 
-        foreach ($addresses as $address) {
-            try {
-                return $this->open($url, $address, $deadline);
-            } catch (ConnectionFailedException $e) {
-                $failure = $e;
-            }
+        try {
+            return $this->open($url, $address, $deadline);
+        } catch (ConnectionFailedException $e) {
+            return $addresses === [] ? throw $e : $this->connect($url, $addresses, $deadline);
         }
-
-        throw $failure;
     }
 
     /** @throws ConnectionFailedException|DeliveryTimeoutException */

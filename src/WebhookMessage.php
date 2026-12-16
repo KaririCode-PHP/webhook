@@ -134,7 +134,7 @@ final readonly class WebhookMessage
     private static function decode(string $payload): array
     {
         try {
-            return self::object(json_decode($payload, true, 512, JSON_THROW_ON_ERROR));
+            return self::object(json_decode($payload, true, flags: JSON_THROW_ON_ERROR));
         } catch (JsonException) {
             throw InvalidMessageException::invalidPayload('it is not JSON');
         }

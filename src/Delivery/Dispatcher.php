@@ -88,7 +88,7 @@ final readonly class Dispatcher
         } catch (AddressRejectedException $e) {
             return DeliveryResult::deadLettered($attempt, null, $e);
         } catch (ConnectionFailedException|DeliveryTimeoutException|HttpProtocolException $e) {
-            $retryAt = $this->retryAt($attempt, $now, 0);
+            $retryAt = $this->retryAt($attempt, $now, null);
 
             return $retryAt === null ? DeliveryResult::deadLettered($attempt, null, $e) : DeliveryResult::retry($attempt, null, $retryAt, $e);
         }
@@ -121,19 +121,28 @@ final readonly class Dispatcher
         return $retryAt === null ? DeliveryResult::deadLettered($attempt, $status, $failed) : DeliveryResult::retry($attempt, $status, $retryAt, $failed);
     }
 
-    /** When to try again after a failed attempt, the wait a Retry-After asks included; null when the schedule is done. */
-    private function retryAt(int $attempt, DateTimeImmutable $now, int $wait): ?DateTimeImmutable
+    /**
+     * When to try again after a failed attempt: the schedule's delay, or longer when a Retry-After header asks,
+     * up to the longest delay; null when the schedule is done.
+     */
+    private function retryAt(int $attempt, DateTimeImmutable $now, ?int $wait): ?DateTimeImmutable
     {
         $delay = $this->schedule->delayAfter($attempt);
 
-        return $delay === null ? null : $now->setTimestamp($now->getTimestamp() + max($delay, min($wait, $this->schedule->longest())));
+        if ($delay === null) {
+            return null;
+        }
+
+        $seconds = $wait === null ? $delay : max($delay, min($wait, $this->schedule->longest()));
+
+        return $now->setTimestamp($now->getTimestamp() + $seconds);
     }
 
-    /** The seconds a Retry-After header asks to wait: delay-seconds or an IMF-fixdate; 0 when absent or unreadable. */
-    private static function retryAfter(?string $value, DateTimeImmutable $now): int
+    /** The seconds a Retry-After header asks to wait, delay-seconds or an IMF-fixdate (past ones negative); null when absent or unreadable. */
+    private static function retryAfter(?string $value, DateTimeImmutable $now): ?int
     {
         if ($value === null) {
-            return 0;
+            return null;
         }
 
         if (preg_match('/\A\d{1,10}\z/', $value) === 1) {
@@ -142,6 +151,6 @@ final readonly class Dispatcher
 
         $date = DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \G\M\T', $value, new DateTimeZone('UTC'));
 
-        return $date === false ? 0 : max(0, $date->getTimestamp() - $now->getTimestamp());
+        return $date === false ? null : $date->getTimestamp() - $now->getTimestamp();
     }
 }

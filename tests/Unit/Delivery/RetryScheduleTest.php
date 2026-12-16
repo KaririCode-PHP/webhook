@@ -48,6 +48,16 @@ final class RetryScheduleTest extends TestCase
     }
 
     #[Test]
+    public function aSeededScheduleDrawsKnownDelays(): void
+    {
+        $standard = new RetrySchedule(randomizer: new Randomizer(new Mt19937(42)));
+        $custom = new RetrySchedule([1000, 1000, 1000], 0.3, new Randomizer(new Mt19937(42)));
+
+        self::assertSame([4, 258, 2151, 8152, 19836, 39600, 45966, 76519, 95402], array_map($standard->delayAfter(...), range(1, 9)));
+        self::assertSame([1041, 978, 1022], array_map($custom->delayAfter(...), range(1, 3)));
+    }
+
+    #[Test]
     public function theSameSeedDrawsTheSameDelays(): void
     {
         $first = new RetrySchedule(randomizer: new Randomizer(new Mt19937(7)));

@@ -186,6 +186,7 @@ final class VerifierTest extends TestCase
         $verifier = new Verifier([Secret::fromString(self::SECRET)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 3600))), 3600);
 
         self::assertSame(self::PAYLOAD, $verifier->verify(self::PAYLOAD, self::headers())->payload);
+        self::assertSame(self::PAYLOAD, new Verifier([Secret::fromString(self::SECRET)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 1))), 1)->verify(self::PAYLOAD, self::headers())->payload);
 
         $this->expectExceptionObject(VerificationFailedException::timestampTooOld(60));
 
@@ -231,6 +232,14 @@ final class VerifierTest extends TestCase
         $this->expectExceptionObject(VerificationFailedException::signatureMismatch());
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => 'v1,dawfeoifkpqwoekfpqoekf'] + self::headers());
+    }
+
+    #[Test]
+    public function aSignatureWithMoreAfterACommaFails(): void
+    {
+        $this->expectExceptionObject(VerificationFailedException::signatureMismatch());
+
+        self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => self::SIGNATURE . ',extra'] + self::headers());
     }
 
     #[Test]

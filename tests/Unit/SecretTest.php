@@ -40,6 +40,8 @@ final class SecretTest extends TestCase
         $bytes = random_bytes(40);
 
         self::assertSame('whsec_' . base64_encode($bytes), Secret::fromBytes($bytes)->reveal());
+        self::assertSame('whsec_' . base64_encode(str_repeat('k', 24)), Secret::fromBytes(str_repeat('k', 24))->reveal());
+        self::assertSame('whsec_' . base64_encode(str_repeat('k', 64)), Secret::fromBytes(str_repeat('k', 64))->reveal());
         self::assertSame(Secret::fromBytes($bytes)->sign('x'), Secret::fromString(Secret::fromBytes($bytes)->reveal())->sign('x'));
     }
 

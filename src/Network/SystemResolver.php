@@ -53,6 +53,6 @@ final readonly class SystemResolver implements Resolver
             }
         }
 
-        return array_values(array_unique($addresses));
+        return $addresses;
     }
 }
