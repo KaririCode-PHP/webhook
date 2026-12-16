@@ -331,7 +331,7 @@ var_dump($internal->permits('10.20.4.2'));        // bool(true)
 | `src/Delivery` | 12 | `Dispatcher`, `DeliveryResult`, `Outcome`, `RetrySchedule`, `Endpoint`, `EndpointUrl`, `Sender`, `StreamSender`, `WebhookRequest`, `WebhookResponse`, and the internal `HttpStream`, `Deadline` |
 | `src/Network` | 4 | `AddressPolicy`, `Resolver`, `SystemResolver`, and the internal `AddressRange` |
 | `src/Exception` | 12 | `WebhookCode`, `WebhookException` and ten exceptions |
-| `tests` | 25 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
+| `tests` | 24 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
 results: [QD-V460](docs/quality/QD-V460-COMPLIANCE.md). Working on the
