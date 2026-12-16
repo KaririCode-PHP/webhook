@@ -1,12 +1,15 @@
 # QD-V460-COMPLIANCE: kariricode/webhook
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs on 2026-12-16 of the branch that became 1.0.0: every command
-below ran on PHP 8.4.28 with KaririCode Devkit 1.8.0 (`kcode.phar`, SHA-256
+measured runs on 2026-12-16 of `main` at `1bb9c96565aae7d896c31371cf6428e732a9fbe3`:
+every command below ran on PHP 8.4.28 with KaririCode Devkit 1.8.0
+(`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`), the tools
 locked in `devkit.lock` and the runtime locked in `composer.lock`
-(kariricode/exception 2.1.3, kariricode/contract 2.16.0, psr/clock 1.0.0).
-CI repeats the gates on PHP 8.4 and the suites on PHP 8.5 with the lowest
+(kariricode/exception 2.1.3, kariricode/contract 2.16.0, psr/clock 1.0.0),
+and the CI run of that revision,
+[run 49869021277](https://github.com/KaririCode-PHP/webhook/actions/runs/49869021277),
+passed the same gates on PHP 8.4 and the suites on PHP 8.5 with the lowest
 dependencies. The component version is the first release (1.0.0).
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
@@ -64,7 +67,8 @@ guard is tested over 50 addresses of the special-purpose registries.
 
 ## Reproduction
 
-CI repeats every row above on each push to `main` and on pull requests.
+CI repeats every row above on each push to `main` and on pull requests
+([run 49869021277](https://github.com/KaririCode-PHP/webhook/actions/runs/49869021277)).
 
 ## Not automated
 
