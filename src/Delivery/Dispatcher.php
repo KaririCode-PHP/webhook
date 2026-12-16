@@ -1,0 +1,147 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\Webhook\Delivery;
+
+use DateTimeImmutable;
+use DateTimeZone;
+use KaririCode\Webhook\Exception\AddressRejectedException;
+use KaririCode\Webhook\Exception\ConnectionFailedException;
+use KaririCode\Webhook\Exception\DeliveryFailedException;
+use KaririCode\Webhook\Exception\DeliveryTimeoutException;
+use KaririCode\Webhook\Exception\EndpointGoneException;
+use KaririCode\Webhook\Exception\EndpointThrottledException;
+use KaririCode\Webhook\Exception\HttpProtocolException;
+use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Signer;
+use KaririCode\Webhook\SystemClock;
+use KaririCode\Webhook\WebhookMessage;
+use Psr\Clock\ClockInterface;
+
+/**
+ * Makes one attempt to deliver a message to an endpoint and says what to do
+ * next. Each attempt is signed afresh, with the time of the attempt and
+ * every secret of the endpoint, and sent as JSON. The answer decides the
+ * outcome as Standard Webhooks asks: 2xx delivers; 410 means the endpoint
+ * is gone; 429, 502 and 504 ask to slow down; any other answer, a timeout
+ * or a lost connection is a failure tried again after the schedule's delay,
+ * or later if a Retry-After header asks, up to the longest delay; once the
+ * schedule has no attempt left the message is dead-lettered, as it is at
+ * once when the endpoint's address is refused.
+ *
+ * The dispatcher keeps no state: the application stores the message, the
+ * attempt and retryAt, in a queue or a table, and calls deliver() again
+ * when the time comes.
+ *
+ * Preconditions: the attempt is 1 to the schedule's attempts.
+ *
+ * Thread-safety: stateless but for the schedule's randomizer.
+ *
+ * Side effects: reads the clock; sends a request through the sender.
+ *
+ * Example:
+ *
+ *     $dispatcher = new Dispatcher();   // StreamSender, the Standard Webhooks schedule, the system clock
+ *     $result = $dispatcher->deliver($message, $endpoint, $attempt);
+ *     match ($result->outcome) {
+ *         Outcome::Delivered => $outbox->done($message->id),
+ *         Outcome::Retry, Outcome::Throttled => $outbox->later($message->id, $attempt + 1, $result->retryAt),
+ *         Outcome::EndpointGone => $endpoints->disable($endpointId),
+ *         Outcome::DeadLettered => $outbox->failed($message->id, $result->failure),
+ *     };
+ *
+ * References: Standard Webhooks, "Delivery success and failure",
+ * "Deliverability and reliability" and "Signature scheme"; RFC 9110
+ * §10.2.3 (Retry-After) and §5.6.7 (HTTP-date); ADR-005.
+ *
+ * @see https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md
+ *
+ * @api
+ */
+final readonly class Dispatcher
+{
+    public const string USER_AGENT = 'KaririCode-Webhook';
+
+    /** The statuses Standard Webhooks reads as a request to slow down. */
+    public const array THROTTLE = [429, 502, 504];
+
+    public function __construct(
+        private Sender $sender = new StreamSender(),
+        private RetrySchedule $schedule = new RetrySchedule(),
+        private ClockInterface $clock = new SystemClock(),
+    ) {}
+
+    /** @throws WebhookConfigurationException when the attempt is not one the schedule has */
+    public function deliver(WebhookMessage $message, Endpoint $endpoint, int $attempt = 1): DeliveryResult
+    {
+        if ($attempt < 1 || $attempt > $this->schedule->attempts) {
+            throw WebhookConfigurationException::invalidAttempt($this->schedule->attempts);
+        }
+
+        $now = $this->clock->now();
+        $headers = new Signer()->headers($message, $now, ...$endpoint->secrets);
+        $headers += ['content-type' => 'application/json', 'user-agent' => self::USER_AGENT];
+
+        try {
+            $response = $this->sender->send(new WebhookRequest($endpoint->url, $headers, $message->payload));
+        } catch (AddressRejectedException $e) {
+            return DeliveryResult::deadLettered($attempt, null, $e);
+        } catch (ConnectionFailedException|DeliveryTimeoutException|HttpProtocolException $e) {
+            $retryAt = $this->retryAt($attempt, $now, 0);
+
+            return $retryAt === null ? DeliveryResult::deadLettered($attempt, null, $e) : DeliveryResult::retry($attempt, null, $retryAt, $e);
+        }
+
+        return $this->answered($attempt, $now, $response);
+    }
+
+    private function answered(int $attempt, DateTimeImmutable $now, WebhookResponse $response): DeliveryResult
+    {
+        $status = $response->status;
+
+        if ($status < 300) {
+            return DeliveryResult::delivered($attempt, $status);
+        }
+
+        if ($status === 410) {
+            return DeliveryResult::endpointGone($attempt, EndpointGoneException::gone());
+        }
+
+        $retryAt = $this->retryAt($attempt, $now, self::retryAfter($response->retryAfter, $now));
+
+        if (in_array($status, self::THROTTLE, true)) {
+            $throttled = EndpointThrottledException::status($status);
+
+            return $retryAt === null ? DeliveryResult::deadLettered($attempt, $status, $throttled) : DeliveryResult::throttled($attempt, $status, $retryAt, $throttled);
+        }
+
+        $failed = DeliveryFailedException::status($status);
+
+        return $retryAt === null ? DeliveryResult::deadLettered($attempt, $status, $failed) : DeliveryResult::retry($attempt, $status, $retryAt, $failed);
+    }
+
+    /** When to try again after a failed attempt, the wait a Retry-After asks included; null when the schedule is done. */
+    private function retryAt(int $attempt, DateTimeImmutable $now, int $wait): ?DateTimeImmutable
+    {
+        $delay = $this->schedule->delayAfter($attempt);
+
+        return $delay === null ? null : $now->setTimestamp($now->getTimestamp() + max($delay, min($wait, $this->schedule->longest())));
+    }
+
+    /** The seconds a Retry-After header asks to wait: delay-seconds or an IMF-fixdate; 0 when absent or unreadable. */
+    private static function retryAfter(?string $value, DateTimeImmutable $now): int
+    {
+        if ($value === null) {
+            return 0;
+        }
+
+        if (preg_match('/\A\d{1,10}\z/', $value) === 1) {
+            return (int) $value;
+        }
+
+        $date = DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \G\M\T', $value, new DateTimeZone('UTC'));
+
+        return $date === false ? 0 : max(0, $date->getTimestamp() - $now->getTimestamp());
+    }
+}

@@ -1,0 +1,55 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\Webhook;
+
+use DateTimeImmutable;
+use KaririCode\Webhook\Exception\InvalidMessageException;
+
+/**
+ * A received webhook whose signature and timestamp the verifier accepted:
+ * the id, which the application uses to drop a delivery it already handled,
+ * the time of the attempt, and the raw payload. message() reads the payload
+ * as a Standard Webhooks message; a sender with a payload of its own leaves
+ * the decoding to the application.
+ *
+ * Preconditions: built by Verifier::verify(), or by a test.
+ *
+ * Thread-safety: immutable.
+ *
+ * Side effects: none.
+ *
+ * Example:
+ *
+ *     $webhook = $verifier->verify($body, $headers);
+ *     if (!$processed->has($webhook->id)) {
+ *         $message = $webhook->message();   // type, timestamp, data
+ *     }
+ *
+ * References: Standard Webhooks, "Verifying signatures" and "Payload
+ * structure"; ADR-003.
+ *
+ * @see https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md
+ *
+ * @api
+ */
+final readonly class VerifiedWebhook
+{
+    /**
+     * @param string $id the webhook-id header: the same on every attempt
+     * @param DateTimeImmutable $sentAt the webhook-timestamp header, in UTC: the time of this attempt
+     * @param string $payload the raw request body
+     */
+    public function __construct(public string $id, public DateTimeImmutable $sentAt, public string $payload) {}
+
+    /**
+     * The payload as a Standard Webhooks message.
+     *
+     * @throws InvalidMessageException when the payload is not one
+     */
+    public function message(): WebhookMessage
+    {
+        return WebhookMessage::fromPayload($this->id, $this->payload);
+    }
+}
