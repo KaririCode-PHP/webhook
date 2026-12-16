@@ -24,7 +24,7 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SystemClock::class)]
 final class VerifierTest extends TestCase
 {
-    private const string SECRET = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
+    private const string KEY = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
 
     private const string PAYLOAD = '{"test": 2432232314}';
 
@@ -183,14 +183,14 @@ final class VerifierTest extends TestCase
     #[Test]
     public function theToleranceIsConfigurable(): void
     {
-        $verifier = new Verifier([Secret::fromString(self::SECRET)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 3600))), 3600);
+        $verifier = new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 3600))), 3600);
 
         self::assertSame(self::PAYLOAD, $verifier->verify(self::PAYLOAD, self::headers())->payload);
-        self::assertSame(self::PAYLOAD, new Verifier([Secret::fromString(self::SECRET)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 1))), 1)->verify(self::PAYLOAD, self::headers())->payload);
+        self::assertSame(self::PAYLOAD, new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 1))), 1)->verify(self::PAYLOAD, self::headers())->payload);
 
         $this->expectExceptionObject(VerificationFailedException::timestampTooOld(60));
 
-        new Verifier([Secret::fromString(self::SECRET)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 61))), 60)->verify(self::PAYLOAD, self::headers());
+        new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 61))), 60)->verify(self::PAYLOAD, self::headers());
     }
 
     #[Test]
@@ -221,7 +221,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function anyOfTheSecretsMayMatchWhileOneIsRotated(): void
     {
-        $verifier = new Verifier([Secret::generate(), Secret::fromString(self::SECRET)], new FixedClock(new DateTimeImmutable('@' . self::NOW)));
+        $verifier = new Verifier([Secret::generate(), Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . self::NOW)));
 
         self::assertSame(self::PAYLOAD, $verifier->verify(self::PAYLOAD, self::headers())->payload);
     }
@@ -321,6 +321,6 @@ final class VerifierTest extends TestCase
 
     private static function verifier(DateTimeImmutable $now = new DateTimeImmutable('@' . self::NOW)): Verifier
     {
-        return new Verifier([Secret::fromString(self::SECRET)], new FixedClock($now));
+        return new Verifier([Secret::fromString(self::KEY)], new FixedClock($now));
     }
 }

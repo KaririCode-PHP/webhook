@@ -131,9 +131,9 @@ final readonly class EndpointUrl
     /** @throws WebhookConfigurationException */
     private static function port(string $port): int
     {
-        $number = preg_match('/\A[1-9]\d{0,4}\z/', $port) === 1 ? (int) $port : 0;
+        $number = preg_match('/\A[1-9]\d{0,4}\z/', $port) === 1 ? (int) $port : null;
 
-        if ($number < 1 || $number > 65535) {
+        if ($number === null || $number > 65535) {
             throw WebhookConfigurationException::invalidUrl('the port must be 1 to 65535');
         }
 

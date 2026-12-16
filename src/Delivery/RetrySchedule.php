@@ -12,16 +12,17 @@ use Random\Randomizer;
  * the first attempt, so a schedule of n delays allows n + 1 attempts. The
  * default is the example schedule of Standard Webhooks: immediately, then
  * 5 seconds, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 24 hours after
- * each failure, about three days in all. Each delay moves by a random share
- * of up to ±20% (the jitter), so deliveries that failed together do not
- * return together.
+ * each failure, about three days in all. Each delay moves by up to 20% of
+ * itself either way, in whole seconds (the jitter), so deliveries that
+ * failed together do not return together.
  *
- * Preconditions: each delay is 1 second to 7 days; the jitter is 0 to 0.5.
+ * Preconditions: each delay is 1 second to 7 days; the jitter is 0 to 50
+ * percent.
  *
  * Thread-safety: immutable but for the randomizer's engine, which advances
  * with each delay drawn.
  *
- * Side effects: delayAfter() draws a random number when the jitter is above 0.
+ * Side effects: delayAfter() draws a random number from the randomizer.
  *
  * Example:
  *
@@ -29,7 +30,7 @@ use Random\Randomizer;
  *     $schedule->attempts;          // 10
  *     $schedule->delayAfter(1);     // 4 to 6 (5 seconds ± 20%)
  *     $schedule->delayAfter(10);    // null: the last attempt
- *     new RetrySchedule([60, 600], jitter: 0.0)->delayAfter(2);   // 600
+ *     new RetrySchedule([60, 600], jitterPercent: 0)->delayAfter(2);   // 600
  *
  * References: Standard Webhooks, "Deliverability and reliability"
  * (exponential backoff with jitter over several days, and its example
@@ -44,9 +45,9 @@ final readonly class RetrySchedule
     /** The delays of the Standard Webhooks example, in seconds. */
     public const array STANDARD = [5, 300, 1800, 7200, 18000, 36000, 50400, 72000, 86400];
 
-    public const float DEFAULT_JITTER = 0.2;
+    public const int DEFAULT_JITTER_PERCENT = 20;
 
-    public const float MAX_JITTER = 0.5;
+    public const int MAX_JITTER_PERCENT = 50;
 
     public const int MAX_DELAY = 604800;
 
@@ -60,18 +61,15 @@ final readonly class RetrySchedule
     /** How many attempts the schedule allows: one more than its delays. */
     public int $attempts;
 
-    /** The jitter in thousandths, so a delay moves by whole seconds. */
-    private int $permille;
-
     /**
      * @param array<int> $delays the seconds to wait after each failed attempt but the last, in order
-     * @param float $jitter the share of a delay it may move by, each way
+     * @param int $jitterPercent how far a delay may move, each way, in percent of itself
      *
      * @throws WebhookConfigurationException when a delay or the jitter is out of bounds
      */
     public function __construct(
         array $delays = self::STANDARD,
-        public float $jitter = self::DEFAULT_JITTER,
+        public int $jitterPercent = self::DEFAULT_JITTER_PERCENT,
         private Randomizer $randomizer = new Randomizer(),
     ) {
         $this->delays = array_values($delays);
@@ -82,12 +80,11 @@ final readonly class RetrySchedule
             }
         }
 
-        if (!($jitter >= 0.0 && $jitter <= self::MAX_JITTER)) {
-            throw WebhookConfigurationException::invalidSchedule('the jitter must be 0 to 0.5');
+        if ($jitterPercent < 0 || $jitterPercent > self::MAX_JITTER_PERCENT) {
+            throw WebhookConfigurationException::invalidSchedule('the jitter must be 0 to ' . self::MAX_JITTER_PERCENT . ' percent');
         }
 
         $this->attempts = count($this->delays) + 1;
-        $this->permille = (int) round($jitter * 1000.0);
     }
 
     /** The seconds to wait after the failed attempt, jitter included; null when it was the last one. */
@@ -106,7 +103,7 @@ final readonly class RetrySchedule
 
     private function jittered(int $delay): int
     {
-        $spread = intdiv($delay * $this->permille, 1000);
+        $spread = intdiv($delay * $this->jitterPercent, 100);
 
         return $delay + $this->randomizer->getInt(-$spread, $spread);
     }

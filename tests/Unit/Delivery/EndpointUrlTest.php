@@ -84,7 +84,7 @@ final class EndpointUrlTest extends TestCase
         yield 'another scheme' => ['ftp://hooks.example.com/', $scheme];
         yield 'one slash' => ['https:/hooks.example.com/', $scheme];
         yield 'a leading space' => [' https://hooks.example.com/', $scheme];
-        yield 'credentials' => ['https://user:secret@hooks.example.com/', 'it must not hold credentials'];
+        yield 'credentials' => ['https://localhost:8080@hooks.example.com/', 'it must not hold credentials'];
         yield 'an at sign before the host' => ['https://@hooks.example.com/', 'it must not hold credentials'];
         yield 'a fragment' => ['https://hooks.example.com/in#part', self::TARGET];
         yield 'a fragment after the host' => ['https://hooks.example.com#part', self::TARGET];

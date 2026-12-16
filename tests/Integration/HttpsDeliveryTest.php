@@ -94,7 +94,7 @@ final class HttpsDeliveryTest extends TestCase
         $clock = new FixedClock(new DateTimeImmutable());
         $message = WebhookMessage::create('invoice.paid', ['invoice' => 'inv_1', 'note' => str_repeat('ação ', 20_000)], $clock->now());
 
-        $result = new Dispatcher(self::sender(), new RetrySchedule(jitter: 0.0), $clock)->deliver($message, new Endpoint(self::url($server, '/in'), $secret));
+        $result = new Dispatcher(self::sender(), new RetrySchedule(jitterPercent: 0), $clock)->deliver($message, new Endpoint(self::url($server, '/in'), $secret));
         $received = $server->transcript();
         $headers = [];
 

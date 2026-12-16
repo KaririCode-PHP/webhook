@@ -102,7 +102,7 @@ final class SecretTest extends TestCase
     public function theBytesStayOutOfDumps(): void
     {
         $secret = Secret::fromString(self::REFERENCE);
-        $dumps = print_r($secret, true) . var_export($secret, true) . serialize([]) . json_encode((array) $secret);
+        $dumps = print_r($secret, true) . var_export($secret, true) . json_encode((array) $secret);
 
         ob_start();
         var_dump($secret);
@@ -110,6 +110,15 @@ final class SecretTest extends TestCase
 
         self::assertStringNotContainsString('MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', $dumps);
         self::assertStringNotContainsString((string) base64_decode('MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw', true), $dumps);
+    }
+
+    #[Test]
+    public function aSecretCannotBeSerialized(): void
+    {
+        $this->expectException(\Exception::class);
+        $this->expectExceptionMessage("Serialization of 'SensitiveParameterValue' is not allowed");
+
+        serialize(Secret::generate());
     }
 
     #[Test]

@@ -19,7 +19,7 @@ final class RetryScheduleTest extends TestCase
     #[Test]
     public function theDefaultIsTheStandardWebhooksExample(): void
     {
-        $schedule = new RetrySchedule(jitter: 0.0);
+        $schedule = new RetrySchedule(jitterPercent: 0);
 
         self::assertSame(10, $schedule->attempts);
         self::assertSame([5, 300, 1800, 7200, 18000, 36000, 50400, 72000, 86400], array_map($schedule->delayAfter(...), range(1, 9)));
@@ -51,7 +51,7 @@ final class RetryScheduleTest extends TestCase
     public function aSeededScheduleDrawsKnownDelays(): void
     {
         $standard = new RetrySchedule(randomizer: new Randomizer(new Mt19937(42)));
-        $custom = new RetrySchedule([1000, 1000, 1000], 0.3, new Randomizer(new Mt19937(42)));
+        $custom = new RetrySchedule([1000, 1000, 1000], 30, new Randomizer(new Mt19937(42)));
 
         self::assertSame([4, 258, 2151, 8152, 19836, 39600, 45966, 76519, 95402], array_map($standard->delayAfter(...), range(1, 9)));
         self::assertSame([1041, 978, 1022], array_map($custom->delayAfter(...), range(1, 3)));
@@ -69,7 +69,7 @@ final class RetryScheduleTest extends TestCase
     #[Test]
     public function aDelayTooShortToMoveKeepsItsValue(): void
     {
-        $schedule = new RetrySchedule([1, 4, 5], 0.2, new Randomizer(new Mt19937(3)));
+        $schedule = new RetrySchedule([1, 4, 5], 20, new Randomizer(new Mt19937(3)));
 
         self::assertSame(1, $schedule->delayAfter(1));
         self::assertSame(4, $schedule->delayAfter(2), 'a fifth of 4 seconds rounds down to 0');
@@ -89,7 +89,7 @@ final class RetryScheduleTest extends TestCase
     #[Test]
     public function attemptsOutsideTheScheduleHaveNoDelay(): void
     {
-        $schedule = new RetrySchedule([60, 600], 0.0);
+        $schedule = new RetrySchedule([60, 600], 0);
 
         self::assertNull($schedule->delayAfter(0));
         self::assertNull($schedule->delayAfter(-1));
@@ -105,34 +105,33 @@ final class RetryScheduleTest extends TestCase
         self::assertSame(600, new RetrySchedule([600, 60])->longest());
     }
 
-    /** @return iterable<string, array{list<int>, float, string}> */
+    /** @return iterable<string, array{list<int>, int, string}> */
     public static function invalid(): iterable
     {
         $delay = 'each delay must be 1 to 604800 seconds';
-        $jitter = 'the jitter must be 0 to 0.5';
+        $jitter = 'the jitter must be 0 to 50 percent';
 
-        yield 'a delay of 0' => [[5, 0], 0.2, $delay];
-        yield 'a negative delay' => [[-5], 0.2, $delay];
-        yield 'a delay over 7 days' => [[604801], 0.2, $delay];
-        yield 'negative jitter' => [[5], -0.01, $jitter];
-        yield 'jitter over a half' => [[5], 0.51, $jitter];
-        yield 'jitter that is not a number' => [[5], NAN, $jitter];
+        yield 'a delay of 0' => [[5, 0], 20, $delay];
+        yield 'a negative delay' => [[-5], 20, $delay];
+        yield 'a delay over 7 days' => [[604801], 20, $delay];
+        yield 'negative jitter' => [[5], -1, $jitter];
+        yield 'jitter over a half' => [[5], 51, $jitter];
     }
 
     /** @param list<int> $delays */
     #[Test]
     #[DataProvider('invalid')]
-    public function delaysAndJitterAreBounded(array $delays, float $jitter, string $rule): void
+    public function delaysAndJitterAreBounded(array $delays, int $jitterPercent, string $rule): void
     {
         $this->expectExceptionObject(WebhookConfigurationException::invalidSchedule($rule));
 
-        new RetrySchedule($delays, $jitter);
+        new RetrySchedule($delays, $jitterPercent);
     }
 
     #[Test]
     public function theDelaysAreTakenInOrderWhateverTheirKeys(): void
     {
-        $schedule = new RetrySchedule(['first' => 5, 'second' => 300], 0.0);
+        $schedule = new RetrySchedule(['first' => 5, 'second' => 300], 0);
 
         self::assertSame([5, 300], $schedule->delays);
         self::assertSame(5, $schedule->delayAfter(1));
@@ -142,10 +141,10 @@ final class RetryScheduleTest extends TestCase
     #[Test]
     public function theBoundsThemselvesAreAccepted(): void
     {
-        $schedule = new RetrySchedule([1, 604800], 0.5);
+        $schedule = new RetrySchedule([1, 604800], 50);
 
         self::assertSame(3, $schedule->attempts);
-        self::assertSame(0.5, $schedule->jitter);
+        self::assertSame(50, $schedule->jitterPercent);
         self::assertSame([1, 604800], $schedule->delays);
     }
 }

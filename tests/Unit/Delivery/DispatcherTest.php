@@ -245,7 +245,7 @@ final class DispatcherTest extends TestCase
 
     private static function dispatcher(ScriptedSender $sender): Dispatcher
     {
-        return new Dispatcher($sender, new RetrySchedule(jitter: 0.0), new FixedClock(new DateTimeImmutable(self::NOW)));
+        return new Dispatcher($sender, new RetrySchedule(jitterPercent: 0), new FixedClock(new DateTimeImmutable(self::NOW)));
     }
 
     private static function message(): WebhookMessage
