@@ -50,25 +50,30 @@ final readonly class RetrySchedule
 
     public const int MAX_DELAY = 604800;
 
+    /**
+     * The seconds to wait after each failed attempt but the last, in order.
+     *
+     * @var list<int>
+     */
+    public array $delays;
+
     /** How many attempts the schedule allows: one more than its delays. */
     public int $attempts;
 
     /**
-     * @param list<int> $delays the seconds to wait after each failed attempt but the last
+     * @param array<int> $delays the seconds to wait after each failed attempt but the last, in order
      * @param float $jitter the share of a delay it may move by, each way
      *
      * @throws WebhookConfigurationException when a delay or the jitter is out of bounds
      */
     public function __construct(
-        public array $delays = self::STANDARD,
+        array $delays = self::STANDARD,
         public float $jitter = self::DEFAULT_JITTER,
         private Randomizer $randomizer = new Randomizer(),
     ) {
-        if (!array_is_list($delays)) {
-            throw WebhookConfigurationException::invalidSchedule('the delays must be a list');
-        }
+        $this->delays = array_values($delays);
 
-        foreach ($delays as $delay) {
+        foreach ($this->delays as $delay) {
             if ($delay < 1 || $delay > self::MAX_DELAY) {
                 throw WebhookConfigurationException::invalidSchedule('each delay must be 1 to ' . self::MAX_DELAY . ' seconds');
             }
@@ -78,7 +83,7 @@ final readonly class RetrySchedule
             throw WebhookConfigurationException::invalidSchedule('the jitter must be 0 to ' . (string) self::MAX_JITTER);
         }
 
-        $this->attempts = count($delays) + 1;
+        $this->attempts = count($this->delays) + 1;
     }
 
     /** The seconds to wait after the failed attempt, jitter included; null when it was the last one. */
