@@ -1,6 +1,6 @@
 # KaririCode\Webhook — Documentation
 
-Where each decision about `kariricode/webhook` 1.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, implements the Standard Webhooks v1 contract, and sends over HTTPS (RFC 9110, RFC 9112) with TLS verified and a guard against server-side request forgery.
+Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, implements the Standard Webhooks v1 contract, and sends over HTTPS (RFC 9110, RFC 9112) with TLS verified and a guard against server-side request forgery.
 
 ## Architecture
 
@@ -56,9 +56,10 @@ Where each decision about `kariricode/webhook` 1.0.0 is written down, and how to
 
 ```text
 kariricode-webhook/
-├── src/
-│   ├── WebhookMessage.php, Secret.php, Signer.php, Verifier.php, VerifiedWebhook.php, SystemClock.php
-│   ├── Delivery/         Dispatcher, DeliveryResult, Outcome, RetrySchedule, Endpoint, EndpointUrl,
+└── src/
+    ├── WebhookMessage.php, Secret.php, Signer.php, Verifier.php, VerifiedWebhook.php, SystemClock.php
+    └── Core/
+        └── Delivery/     Dispatcher, DeliveryResult, Outcome, RetrySchedule, Endpoint, EndpointUrl,
 │   │                     Sender, StreamSender, WebhookRequest, WebhookResponse, HttpStream, Deadline
 │   ├── Network/          AddressPolicy, AddressRange, Resolver, SystemResolver
 │   └── Exception/        WebhookCode, WebhookException and ten exceptions

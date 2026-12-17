@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Network;
+namespace KaririCode\Webhook\Tests\Unit\Core\Network;
 
-use KaririCode\Webhook\Network\AddressRange;
+use KaririCode\Webhook\Core\Network\AddressRange;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

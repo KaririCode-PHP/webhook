@@ -4,6 +4,34 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.0.0] — 2026-12-16
+
+The folders of `src/` follow the project structure of the KaririCode
+Specification (§31). No behaviour changes: the moved classes keep their
+names and their code, and only their namespaces change.
+
+### Changed
+
+- **Breaking:** only the roles of §31 stay at the top of `src/`
+  (`Contract`, `ValueObject`, `Core`, `Configuration`, `Exception`,
+  `Event`, `Integration`, `Provider`, plus `Enum` and `Attribute`); the
+  folders of the domain move under `Core/`. Update the imports:
+
+  | 1.x | 2.0 |
+  |---|---|
+  | `KaririCode\Webhook\Delivery\` | `KaririCode\Webhook\Core\Delivery\` |
+  | `KaririCode\Webhook\Network\` | `KaririCode\Webhook\Core\Network\` |
+
+- The tests mirror the new folders.
+- The lock moves to kariricode/exception 2.1.10.
+
+### Added
+
+- `tests/Conformance/ProjectStructureTest.php` keeps the folders of
+  `src/` and `tests/` to §31 on every run; the §30 rule moves out of
+  `SpecConformanceTest` into `NamedArgumentsTest.php`, where every package
+  keeps it.
+
 ## [1.0.1] — 2026-12-16
 
 ### Fixed
@@ -43,5 +71,6 @@ First release, on the Standard Webhooks contract.
 - `Exception\WebhookCode` and ten exceptions on the family bases of
   kariricode/exception, block 4100–4199 under the prefix WH.
 
+[2.0.0]: https://github.com/KaririCode-PHP/webhook/compare/v1.0.1...v2.0.0
 [1.0.1]: https://github.com/KaririCode-PHP/webhook/releases/tag/v1.0.1
 [1.0.0]: https://github.com/KaririCode-PHP/webhook/releases/tag/v1.0.0

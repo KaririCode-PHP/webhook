@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Network;
+namespace KaririCode\Webhook\Tests\Unit\Core\Network;
 
-use KaririCode\Webhook\Network\SystemResolver;
+use KaririCode\Webhook\Core\Network\SystemResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;

@@ -4,9 +4,9 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Tests\Support;
 
-use KaririCode\Webhook\Delivery\Sender;
-use KaririCode\Webhook\Delivery\WebhookRequest;
-use KaririCode\Webhook\Delivery\WebhookResponse;
+use KaririCode\Webhook\Core\Delivery\Sender;
+use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use Override;
 use RuntimeException;
 use Throwable;

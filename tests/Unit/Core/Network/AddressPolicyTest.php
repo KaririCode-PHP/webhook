@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Network;
+namespace KaririCode\Webhook\Tests\Unit\Core\Network;
 
+use KaririCode\Webhook\Core\Network\AddressPolicy;
+use KaririCode\Webhook\Core\Network\AddressRange;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
-use KaririCode\Webhook\Network\AddressPolicy;
-use KaririCode\Webhook\Network\AddressRange;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;

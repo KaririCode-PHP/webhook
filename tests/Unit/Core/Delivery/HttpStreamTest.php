@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Delivery;
+namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
-use KaririCode\Webhook\Delivery\Deadline;
-use KaririCode\Webhook\Delivery\HttpStream;
-use KaririCode\Webhook\Delivery\WebhookResponse;
+use KaririCode\Webhook\Core\Delivery\Deadline;
+use KaririCode\Webhook\Core\Delivery\HttpStream;
+use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Exception\ConnectionFailedException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
 use KaririCode\Webhook\Exception\HttpProtocolException;

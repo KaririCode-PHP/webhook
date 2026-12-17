@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Network;
+namespace KaririCode\Webhook\Core\Network;
 
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 

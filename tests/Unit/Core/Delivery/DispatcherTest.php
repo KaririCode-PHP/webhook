@@ -2,16 +2,16 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Delivery;
+namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
 use DateTimeImmutable;
-use KaririCode\Webhook\Delivery\DeliveryResult;
-use KaririCode\Webhook\Delivery\Dispatcher;
-use KaririCode\Webhook\Delivery\Endpoint;
-use KaririCode\Webhook\Delivery\EndpointUrl;
-use KaririCode\Webhook\Delivery\Outcome;
-use KaririCode\Webhook\Delivery\RetrySchedule;
-use KaririCode\Webhook\Delivery\WebhookResponse;
+use KaririCode\Webhook\Core\Delivery\DeliveryResult;
+use KaririCode\Webhook\Core\Delivery\Dispatcher;
+use KaririCode\Webhook\Core\Delivery\Endpoint;
+use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+use KaririCode\Webhook\Core\Delivery\Outcome;
+use KaririCode\Webhook\Core\Delivery\RetrySchedule;
+use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Exception\AddressRejectedException;
 use KaririCode\Webhook\Exception\ConnectionFailedException;
 use KaririCode\Webhook\Exception\DeliveryFailedException;

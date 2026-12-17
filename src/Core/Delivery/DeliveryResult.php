@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Delivery;
+namespace KaririCode\Webhook\Core\Delivery;
 
 use DateTimeImmutable;
 use KaririCode\Webhook\Exception\WebhookException;

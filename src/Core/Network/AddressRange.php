@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Network;
+namespace KaririCode\Webhook\Core\Network;
 
 /**
  * An IPv4 or IPv6 network in CIDR notation, such as 10.0.0.0/8 or

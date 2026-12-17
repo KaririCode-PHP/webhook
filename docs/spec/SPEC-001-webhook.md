@@ -1,4 +1,4 @@
-# SPEC-001 — kariricode/webhook 1.0.0
+# SPEC-001 — kariricode/webhook 2.0.0
 
 **Status:** Accepted
 **Date:** 2026-12-16
@@ -24,22 +24,22 @@ messages, schedule attempts, manage endpoints or speak v2a (ADR-006).
 | `Verifier` | `@api` | checks a received webhook |
 | `VerifiedWebhook` | `@api` | what verification returns: id, time of the attempt, raw payload |
 | `SystemClock` | `@internal` | the PSR-20 clock used by default |
-| `Delivery\Dispatcher` | `@api` | one attempt and its outcome |
-| `Delivery\DeliveryResult` | `@api` | outcome, attempt, status, retryAt, failure |
-| `Delivery\Outcome` | `@api` | Delivered, Retry, Throttled, EndpointGone, DeadLettered |
-| `Delivery\RetrySchedule` | `@api` | delays between attempts, with jitter |
-| `Delivery\Endpoint` | `@api` | a URL and its secrets |
-| `Delivery\EndpointUrl` | `@api` | a strict `https://` URL |
-| `Delivery\Sender` | `@api` | transmits an attempt |
-| `Delivery\StreamSender` | `@api` | the sender over PHP sockets, guarded |
-| `Delivery\WebhookRequest` | `@api` | the URL, the headers and the body of an attempt |
-| `Delivery\WebhookResponse` | `@api` | the final status and Retry-After |
-| `Delivery\HttpStream` | `@internal` | one HTTP/1.1 exchange within a deadline |
-| `Delivery\Deadline` | `@internal` | the end of an attempt on the monotonic clock |
-| `Network\AddressPolicy` | `@api` | which addresses a webhook may reach |
-| `Network\Resolver` | `@api` | host name to addresses |
-| `Network\SystemResolver` | `@api` | the resolver of the system |
-| `Network\AddressRange` | `@internal` | a CIDR range |
+| `Core\Delivery\Dispatcher` | `@api` | one attempt and its outcome |
+| `Core\Delivery\DeliveryResult` | `@api` | outcome, attempt, status, retryAt, failure |
+| `Core\Delivery\Outcome` | `@api` | Delivered, Retry, Throttled, EndpointGone, DeadLettered |
+| `Core\Delivery\RetrySchedule` | `@api` | delays between attempts, with jitter |
+| `Core\Delivery\Endpoint` | `@api` | a URL and its secrets |
+| `Core\Delivery\EndpointUrl` | `@api` | a strict `https://` URL |
+| `Core\Delivery\Sender` | `@api` | transmits an attempt |
+| `Core\Delivery\StreamSender` | `@api` | the sender over PHP sockets, guarded |
+| `Core\Delivery\WebhookRequest` | `@api` | the URL, the headers and the body of an attempt |
+| `Core\Delivery\WebhookResponse` | `@api` | the final status and Retry-After |
+| `Core\Delivery\HttpStream` | `@internal` | one HTTP/1.1 exchange within a deadline |
+| `Core\Delivery\Deadline` | `@internal` | the end of an attempt on the monotonic clock |
+| `Core\Network\AddressPolicy` | `@api` | which addresses a webhook may reach |
+| `Core\Network\Resolver` | `@api` | host name to addresses |
+| `Core\Network\SystemResolver` | `@api` | the resolver of the system |
+| `Core\Network\AddressRange` | `@internal` | a CIDR range |
 | `Exception\WebhookCode` | `@api` | the codes 4100–4199 |
 | `Exception\WebhookException` | `@api` | the marker every exception implements |
 | ten exceptions in `Exception\` | `@api` | §8 |
