@@ -2,9 +2,9 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Delivery;
+namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
-use KaririCode\Webhook\Delivery\RetrySchedule;
+use KaririCode\Webhook\Core\Delivery\RetrySchedule;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;

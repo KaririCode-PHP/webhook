@@ -2,11 +2,11 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Delivery;
+namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
-use KaririCode\Webhook\Delivery\EndpointUrl;
-use KaririCode\Webhook\Delivery\StreamSender;
-use KaririCode\Webhook\Delivery\WebhookRequest;
+use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+use KaririCode\Webhook\Core\Delivery\StreamSender;
+use KaririCode\Webhook\Core\Delivery\WebhookRequest;
 use KaririCode\Webhook\Exception\AddressRejectedException;
 use KaririCode\Webhook\Exception\ConnectionFailedException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;

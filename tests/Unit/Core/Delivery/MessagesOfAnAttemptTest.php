@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Tests\Unit\Delivery;
+namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
 use DateTimeImmutable;
-use KaririCode\Webhook\Delivery\DeliveryResult;
-use KaririCode\Webhook\Delivery\Endpoint;
-use KaririCode\Webhook\Delivery\EndpointUrl;
-use KaririCode\Webhook\Delivery\Outcome;
-use KaririCode\Webhook\Delivery\WebhookRequest;
-use KaririCode\Webhook\Delivery\WebhookResponse;
+use KaririCode\Webhook\Core\Delivery\DeliveryResult;
+use KaririCode\Webhook\Core\Delivery\Endpoint;
+use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+use KaririCode\Webhook\Core\Delivery\Outcome;
+use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Exception\DeliveryFailedException;
 use KaririCode\Webhook\Exception\EndpointGoneException;
 use KaririCode\Webhook\Exception\HttpProtocolException;

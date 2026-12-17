@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Network;
+namespace KaririCode\Webhook\Core\Network;
 
 /**
  * Turns an endpoint's host name into the addresses the sender checks and

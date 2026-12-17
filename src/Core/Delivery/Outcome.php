@@ -2,7 +2,7 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Delivery;
+namespace KaririCode\Webhook\Core\Delivery;
 
 /**
  * What became of an attempt, and so what the application does next with

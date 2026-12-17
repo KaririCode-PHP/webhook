@@ -179,10 +179,10 @@ and calls it again when that time comes.
 
 ```php
 // illustrative — needs an HTTPS endpoint on a public address
-use KaririCode\Webhook\Delivery\Dispatcher;
-use KaririCode\Webhook\Delivery\Endpoint;
-use KaririCode\Webhook\Delivery\EndpointUrl;
-use KaririCode\Webhook\Delivery\Outcome;
+use KaririCode\Webhook\Core\Delivery\Dispatcher;
+use KaririCode\Webhook\Core\Delivery\Endpoint;
+use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+use KaririCode\Webhook\Core\Delivery\Outcome;
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\WebhookMessage;
 
@@ -205,13 +205,13 @@ takes the place of `StreamSender`. Here one answers 503 with Retry-After,
 so the outcome and the time of the next attempt show without a network:
 
 ```php
-use KaririCode\Webhook\Delivery\Dispatcher;
-use KaririCode\Webhook\Delivery\Endpoint;
-use KaririCode\Webhook\Delivery\EndpointUrl;
-use KaririCode\Webhook\Delivery\RetrySchedule;
-use KaririCode\Webhook\Delivery\Sender;
-use KaririCode\Webhook\Delivery\WebhookRequest;
-use KaririCode\Webhook\Delivery\WebhookResponse;
+use KaririCode\Webhook\Core\Delivery\Dispatcher;
+use KaririCode\Webhook\Core\Delivery\Endpoint;
+use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+use KaririCode\Webhook\Core\Delivery\RetrySchedule;
+use KaririCode\Webhook\Core\Delivery\Sender;
+use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\WebhookMessage;
 
@@ -281,7 +281,7 @@ by the IPv4 address it carries. Webhooks on a private network name its
 range:
 
 ```php
-use KaririCode\Webhook\Network\AddressPolicy;
+use KaririCode\Webhook\Core\Network\AddressPolicy;
 
 $public = new AddressPolicy();
 $internal = new AddressPolicy('10.20.0.0/16', 'fd00::/8');
@@ -328,8 +328,8 @@ var_dump($internal->permits('10.20.4.2'));        // bool(true)
 | Path | Files | Role |
 |---|---|---|
 | `src` | 6 | `WebhookMessage`, `Secret`, `Signer`, `Verifier`, `VerifiedWebhook`, and the internal `SystemClock` |
-| `src/Delivery` | 12 | `Dispatcher`, `DeliveryResult`, `Outcome`, `RetrySchedule`, `Endpoint`, `EndpointUrl`, `Sender`, `StreamSender`, `WebhookRequest`, `WebhookResponse`, and the internal `HttpStream`, `Deadline` |
-| `src/Network` | 4 | `AddressPolicy`, `Resolver`, `SystemResolver`, and the internal `AddressRange` |
+| `src/Core/Delivery` | 12 | `Dispatcher`, `DeliveryResult`, `Outcome`, `RetrySchedule`, `Endpoint`, `EndpointUrl`, `Sender`, `StreamSender`, `WebhookRequest`, `WebhookResponse`, and the internal `HttpStream`, `Deadline` |
+| `src/Core/Network` | 4 | `AddressPolicy`, `Resolver`, `SystemResolver`, and the internal `AddressRange` |
 | `src/Exception` | 12 | `WebhookCode`, `WebhookException` and ten exceptions |
 | `tests` | 24 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
 
@@ -402,7 +402,7 @@ and extends the kariricode/exception base of its family
 | WH-4182 | `EndpointGone` | `EndpointGoneException` (NotFound) | `gone` | 410 Gone |
 
 ```php
-use KaririCode\Webhook\Delivery\EndpointUrl;
+use KaririCode\Webhook\Core\Delivery\EndpointUrl;
 use KaririCode\Webhook\Exception\WebhookCode;
 use KaririCode\Webhook\Exception\WebhookException;
 
@@ -434,7 +434,7 @@ follows the [Standard Webhooks specification](https://github.com/standard-webhoo
 
 ## Compatibility
 
-The 30 public types tagged `@api` are covered: within 1.x, a release does
+The 30 public types tagged `@api` are covered: within 2.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
 breaks a caller (KaririCode Specification 4.6 §32.3). The 4 types tagged
@@ -484,7 +484,7 @@ documentation, its links and their anchors.
 
 ## Documentation
 
-- [SPEC-001: kariricode/webhook 1.0.0](docs/spec/SPEC-001-webhook.md)
+- [SPEC-001: kariricode/webhook 2.0.0](docs/spec/SPEC-001-webhook.md)
 - [Architecture decision records](docs/adr) (7)
 - [QD-V460-COMPLIANCE: kariricode/webhook](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Webhook — Documentation](docs/README.md)

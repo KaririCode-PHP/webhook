@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Tests\Support;
 
-use KaririCode\Webhook\Network\Resolver;
+use KaririCode\Webhook\Core\Network\Resolver;
 use Override;
 
 /** A resolver with fixed answers, which counts its lookups. */

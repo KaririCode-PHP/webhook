@@ -2,15 +2,15 @@
 
 declare(strict_types=1);
 
-namespace KaririCode\Webhook\Delivery;
+namespace KaririCode\Webhook\Core\Delivery;
 
+use KaririCode\Webhook\Core\Network\AddressPolicy;
+use KaririCode\Webhook\Core\Network\Resolver;
+use KaririCode\Webhook\Core\Network\SystemResolver;
 use KaririCode\Webhook\Exception\AddressRejectedException;
 use KaririCode\Webhook\Exception\ConnectionFailedException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
-use KaririCode\Webhook\Network\AddressPolicy;
-use KaririCode\Webhook\Network\Resolver;
-use KaririCode\Webhook\Network\SystemResolver;
 use Override;
 
 /**
