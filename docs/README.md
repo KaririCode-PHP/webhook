@@ -11,13 +11,13 @@ Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to
        │ payload encoded once                                    │
        ▼                                                         ▼
    ┌───────────────────────────────────────┐            ┌──────────────────────────────┐
-   │ Delivery\Dispatcher::deliver()        │  ADR-005   │ Verifier::verify()           │  ADR-003
+   │ Dispatcher::deliver()                 │  ADR-005   │ Verifier::verify()           │  ADR-003
    │   Signer: id · timestamp · v1,…  ─────┼── wire ───▶│   headers · tolerance · v1   │
    │   RetrySchedule · Outcome             │  ADR-001   │   hash_equals, every secret  │
    └──────────┬────────────────────────────┘            └──────────────┬───────────────┘
               │ Sender                                                  ▼
    ┌──────────▼────────────────────────────┐            VerifiedWebhook ─▶ message()
-   │ Delivery\StreamSender                 │  ADR-004
+   │ StreamSender                          │  ADR-004
    │   EndpointUrl: https only, strict     │
    │   Resolver ─▶ AddressPolicy, all addresses checked
    │   tcp to a checked address · TLS 1.2+ · peer_name = host
@@ -56,17 +56,17 @@ Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to
 
 ```text
 kariricode-webhook/
-└── src/
-    ├── WebhookMessage.php, Secret.php, Signer.php, Verifier.php, VerifiedWebhook.php, SystemClock.php
-    └── Core/
-        └── Delivery/     Dispatcher, DeliveryResult, Outcome, RetrySchedule, Endpoint, EndpointUrl,
-│   │                     Sender, StreamSender, WebhookRequest, WebhookResponse, HttpStream, Deadline
-│   ├── Network/          AddressPolicy, AddressRange, Resolver, SystemResolver
+├── src/
+│   ├── WebhookMessage.php, Secret.php, Signer.php, Verifier.php, VerifiedWebhook.php, SystemClock.php
+│   ├── Core/
+│   │   ├── Delivery/     Dispatcher, DeliveryResult, Outcome, RetrySchedule, Endpoint, EndpointUrl,
+│   │   │                 Sender, StreamSender, WebhookRequest, WebhookResponse, HttpStream, Deadline
+│   │   └── Network/      AddressPolicy, AddressRange, Resolver, SystemResolver
 │   └── Exception/        WebhookCode, WebhookException and ten exceptions
 ├── tests/
 │   ├── Unit/             one test class per part; the exchange over socket pairs; the dispatcher against scripted answers
 │   ├── Integration/      the sender against a PHP HTTPS server in a child process, well and badly behaved
-│   ├── Conformance/      Specification 4.6.0 rules over src/, the code block registry
+│   ├── Conformance/      Specification 4.6.0 rules over src/, §30, §31 and the code block registry
 │   └── Support/          the test server, its certificate, a scripted sender, a fixed resolver and clock
 └── docs/                 ADRs, SPEC-001, the quality record
 ```
