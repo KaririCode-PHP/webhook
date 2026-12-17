@@ -44,6 +44,6 @@ final class EndpointThrottledException extends ResourceExhaustedException implem
 
     public static function status(int $status): self
     {
-        return new self(WebhookCode::Throttled, "The endpoint answered HTTP {$status} and asks the sender to slow down.", $status);
+        return new self(code: WebhookCode::Throttled, message: "The endpoint answered HTTP {$status} and asks the sender to slow down.", status: $status);
     }
 }

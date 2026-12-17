@@ -49,26 +49,26 @@ final readonly class DeliveryResult
 
     public static function delivered(int $attempt, int $status): self
     {
-        return new self(Outcome::Delivered, $attempt, $status, null, null);
+        return new self(outcome: Outcome::Delivered, attempt: $attempt, status: $status, retryAt: null, failure: null);
     }
 
     public static function retry(int $attempt, ?int $status, DateTimeImmutable $retryAt, WebhookException $failure): self
     {
-        return new self(Outcome::Retry, $attempt, $status, $retryAt, $failure);
+        return new self(outcome: Outcome::Retry, attempt: $attempt, status: $status, retryAt: $retryAt, failure: $failure);
     }
 
     public static function throttled(int $attempt, int $status, DateTimeImmutable $retryAt, WebhookException $failure): self
     {
-        return new self(Outcome::Throttled, $attempt, $status, $retryAt, $failure);
+        return new self(outcome: Outcome::Throttled, attempt: $attempt, status: $status, retryAt: $retryAt, failure: $failure);
     }
 
     public static function endpointGone(int $attempt, WebhookException $failure): self
     {
-        return new self(Outcome::EndpointGone, $attempt, 410, null, $failure);
+        return new self(outcome: Outcome::EndpointGone, attempt: $attempt, status: 410, retryAt: null, failure: $failure);
     }
 
     public static function deadLettered(int $attempt, ?int $status, WebhookException $failure): self
     {
-        return new self(Outcome::DeadLettered, $attempt, $status, null, $failure);
+        return new self(outcome: Outcome::DeadLettered, attempt: $attempt, status: $status, retryAt: null, failure: $failure);
     }
 }

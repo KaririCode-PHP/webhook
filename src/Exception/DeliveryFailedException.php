@@ -42,6 +42,6 @@ final class DeliveryFailedException extends RuntimeException implements WebhookE
 
     public static function status(int $status): self
     {
-        return new self(WebhookCode::UnsuccessfulStatus, "The endpoint answered HTTP {$status}.", $status);
+        return new self(code: WebhookCode::UnsuccessfulStatus, message: "The endpoint answered HTTP {$status}.", status: $status);
     }
 }

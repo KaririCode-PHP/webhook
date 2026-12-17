@@ -84,16 +84,16 @@ final readonly class Dispatcher
         $headers += ['content-type' => 'application/json', 'user-agent' => self::USER_AGENT];
 
         try {
-            $response = $this->sender->send(new WebhookRequest($endpoint->url, $headers, $message->payload));
+            $response = $this->sender->send(new WebhookRequest(url: $endpoint->url, headers: $headers, body: $message->payload));
         } catch (AddressRejectedException $e) {
-            return DeliveryResult::deadLettered($attempt, null, $e);
+            return DeliveryResult::deadLettered(attempt: $attempt, status: null, failure: $e);
         } catch (ConnectionFailedException|DeliveryTimeoutException|HttpProtocolException $e) {
-            $retryAt = $this->retryAt($attempt, $now, null);
+            $retryAt = $this->retryAt(attempt: $attempt, now: $now, wait: null);
 
-            return $retryAt === null ? DeliveryResult::deadLettered($attempt, null, $e) : DeliveryResult::retry($attempt, null, $retryAt, $e);
+            return $retryAt === null ? DeliveryResult::deadLettered(attempt: $attempt, status: null, failure: $e) : DeliveryResult::retry(attempt: $attempt, status: null, retryAt: $retryAt, failure: $e);
         }
 
-        return $this->answered($attempt, $now, $response);
+        return $this->answered(attempt: $attempt, now: $now, response: $response);
     }
 
     private function answered(int $attempt, DateTimeImmutable $now, WebhookResponse $response): DeliveryResult
@@ -108,17 +108,17 @@ final readonly class Dispatcher
             return DeliveryResult::endpointGone($attempt, EndpointGoneException::gone());
         }
 
-        $retryAt = $this->retryAt($attempt, $now, self::retryAfter($response->retryAfter, $now));
+        $retryAt = $this->retryAt(attempt: $attempt, now: $now, wait: self::retryAfter($response->retryAfter, $now));
 
         if (in_array($status, self::THROTTLE, true)) {
             $throttled = EndpointThrottledException::status($status);
 
-            return $retryAt === null ? DeliveryResult::deadLettered($attempt, $status, $throttled) : DeliveryResult::throttled($attempt, $status, $retryAt, $throttled);
+            return $retryAt === null ? DeliveryResult::deadLettered(attempt: $attempt, status: $status, failure: $throttled) : DeliveryResult::throttled(attempt: $attempt, status: $status, retryAt: $retryAt, failure: $throttled);
         }
 
         $failed = DeliveryFailedException::status($status);
 
-        return $retryAt === null ? DeliveryResult::deadLettered($attempt, $status, $failed) : DeliveryResult::retry($attempt, $status, $retryAt, $failed);
+        return $retryAt === null ? DeliveryResult::deadLettered(attempt: $attempt, status: $status, failure: $failed) : DeliveryResult::retry(attempt: $attempt, status: $status, retryAt: $retryAt, failure: $failed);
     }
 
     /**
@@ -149,7 +149,7 @@ final readonly class Dispatcher
             return (int) $value;
         }
 
-        $date = DateTimeImmutable::createFromFormat('!D, d M Y H:i:s \G\M\T', $value, new DateTimeZone('UTC'));
+        $date = DateTimeImmutable::createFromFormat(format: '!D, d M Y H:i:s \G\M\T', datetime: $value, timezone: new DateTimeZone('UTC'));
 
         return $date === false ? null : $date->getTimestamp() - $now->getTimestamp();
     }

@@ -159,6 +159,7 @@ are in ADR-007 and the README (ExceptionsTest, CodeBlockRegistryTest).
 file, the tiers, that no `@api` signature exposes an `@internal` type,
 final and readonly classes, names, no zero-argument getters, setters,
 serializers or magic methods, no static or public writable state, typed
-constants, exceptions on their family bases built by named constructors,
-no `@` or debug calls, the five docblock criteria, the ADR and SPEC
+constants, named arguments in every call of three or more (§30),
+exceptions on their family bases built by named constructors, no `@` or
+debug calls, the five docblock criteria, the ADR and SPEC
 references, the ADR sections, the runtime dependencies and the imports.

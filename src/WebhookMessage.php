@@ -99,7 +99,7 @@ final readonly class WebhookMessage
 
         self::checkSize($payload);
 
-        return new self($id, $type, $utc, $data, $payload);
+        return new self(id: $id, type: $type, timestamp: $utc, data: $data, payload: $payload);
     }
 
     /**
@@ -123,7 +123,7 @@ final readonly class WebhookMessage
             throw InvalidMessageException::invalidPayload('the data must be a JSON object');
         }
 
-        return new self($id, $type, self::dateTime($decoded['timestamp'] ?? null), $data, $payload);
+        return new self(id: $id, type: $type, timestamp: self::dateTime($decoded['timestamp'] ?? null), data: $data, payload: $payload);
     }
 
     /**
