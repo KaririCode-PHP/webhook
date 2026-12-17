@@ -100,7 +100,7 @@ final readonly class Verifier
         $sent = $this->checkTimestamp($timestamp);
         $this->checkSignatures($id . '.' . $timestamp . '.' . $payload, $signatures);
 
-        return new VerifiedWebhook($id, $sent, $payload);
+        return new VerifiedWebhook(id: $id, sentAt: $sent, payload: $payload);
     }
 
     /**

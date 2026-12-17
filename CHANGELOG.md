@@ -4,6 +4,17 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] — 2026-12-16
+
+### Fixed
+
+- Every method call, static call and `new` with three or more arguments
+  names them, as Specification 4.6.0 §30 asks: 27 calls in the dispatcher,
+  the sender, the verifier, the message, the endpoint URL, the delivery
+  result and two exceptions. No behaviour changes.
+- `SpecConformanceTest` checks the rule over `src/`, with the PHP parser
+  the toolchain installs.
+
 ## [1.0.0] — 2026-12-16
 
 First release, on the Standard Webhooks contract.
@@ -32,4 +43,5 @@ First release, on the Standard Webhooks contract.
 - `Exception\WebhookCode` and ten exceptions on the family bases of
   kariricode/exception, block 4100–4199 under the prefix WH.
 
+[1.0.1]: https://github.com/KaririCode-PHP/webhook/releases/tag/v1.0.1
 [1.0.0]: https://github.com/KaririCode-PHP/webhook/releases/tag/v1.0.0

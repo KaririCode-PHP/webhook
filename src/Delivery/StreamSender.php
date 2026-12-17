@@ -73,7 +73,7 @@ final readonly class StreamSender implements Sender
     {
         $addresses = $this->addresses($request->url);
         $deadline = Deadline::in($this->timeoutSeconds);
-        $exchange = $this->connect($request->url, $addresses, $deadline);
+        $exchange = $this->connect(url: $request->url, addresses: $addresses, deadline: $deadline);
 
         try {
             $exchange->write(self::message($request));
@@ -120,9 +120,9 @@ final readonly class StreamSender implements Sender
         $address = array_shift($addresses);
 
         try {
-            return $this->open($url, $address, $deadline);
+            return $this->open(url: $url, address: $address, deadline: $deadline);
         } catch (ConnectionFailedException $e) {
-            return $addresses === [] ? throw $e : $this->connect($url, $addresses, $deadline);
+            return $addresses === [] ? throw $e : $this->connect(url: $url, addresses: $addresses, deadline: $deadline);
         }
     }
 
@@ -143,7 +143,7 @@ final readonly class StreamSender implements Sender
             throw $deadline->expired() ? DeliveryTimeoutException::after($this->timeoutSeconds) : ConnectionFailedException::connectFailed($error > 0 ? $error : 0);
         }
 
-        $exchange = new HttpStream($stream, $deadline, $this->timeoutSeconds);
+        $exchange = new HttpStream(stream: $stream, deadline: $deadline, timeout: $this->timeoutSeconds);
 
         try {
             $exchange->handshake();

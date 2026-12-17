@@ -86,7 +86,7 @@ final readonly class EndpointUrl
 
         [$host, $port, $literal] = self::authorityParts($authority);
 
-        return new self($host, $port, str_starts_with($target, '/') ? $target : '/' . $target, $literal);
+        return new self(host: $host, port: $port, target: str_starts_with($target, '/') ? $target : '/' . $target, literal: $literal);
     }
 
     /** The host and, when it is not 443, the port: the value of the Host header. */
