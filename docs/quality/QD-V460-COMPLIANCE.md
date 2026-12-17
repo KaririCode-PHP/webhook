@@ -22,7 +22,7 @@ from this revision.
 | Complexity | `composer complexity` | §13 budgets | 130 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
 | Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 34 file(s) in 34 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
-| Tests | `composer test` | every suite passes; failOn* set | 454 tests, 3159 assertions (unit, integration, conformance) | pass |
+| Tests | `composer test` | every suite passes; failOn* set | 457 tests, 3162 assertions (unit, integration, conformance) | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 7 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (8 passed, 0 warning(s), 0 failed, 0 incomplete) | pass |
