@@ -1,8 +1,8 @@
 # QD-V460-COMPLIANCE: kariricode/webhook
 
 Quality record against KaririCode Specification 4.6.0 (§29.4), written from
-measured runs: the CI run of `main` at `45156fd673311a3ee72d6233d9187be80ded1418`
-(2026-12-16), [run 49961560545](https://github.com/KaririCode-PHP/webhook/actions/runs/49961560545), on PHP 8.4.28 with KaririCode Devkit
+measured runs: the CI run of `main` at `261a6510d6ba18e34d5c454defdc73cab38af600`
+(2026-12-17), [run 49969082811](https://github.com/KaririCode-PHP/webhook/actions/runs/49969082811), on PHP 8.4.28 with KaririCode Devkit
 1.8.0 (`kcode.phar`, SHA-256
 `ceb1ad0875cf3ddeea85d073d5339d8b768903a0b3b40a8b9b3ce059338d025d`) and the
 tools locked in `devkit.lock`. The component version is 2.0.0, released
@@ -20,7 +20,7 @@ from this revision.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 130 methods within the §13 budgets of the Specification 4.6.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 34 file(s) in 42 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 34 file(s) in 34 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number | not applicable |
 | Tests | `composer test` | every suite passes; failOn* set | 454 tests, 3159 assertions (unit, integration, conformance) | pass |
 | Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 7 escaped | pass |
@@ -64,7 +64,7 @@ guard is tested over 50 addresses of the special-purpose registries.
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on pull requests
-([run 49961560545](https://github.com/KaririCode-PHP/webhook/actions/runs/49961560545)).
+([run 49969082811](https://github.com/KaririCode-PHP/webhook/actions/runs/49969082811)).
 
 ## Not automated
 
