@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Core\Delivery;
 
 use KaririCode\Webhook\Exception\HttpProtocolException;
+use KaririCode\Webhook\Exception\MalformedResponseException;
 
 /**
  * What the endpoint answered to an attempt, as far as the dispatcher needs
@@ -40,7 +41,7 @@ final readonly class WebhookResponse
     public function __construct(public int $status, public ?string $retryAfter = null)
     {
         if ($status < 200 || $status > 599) {
-            throw HttpProtocolException::malformed('status code');
+            throw MalformedResponseException::statusCode();
         }
     }
 }

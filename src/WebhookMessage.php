@@ -7,7 +7,12 @@ namespace KaririCode\Webhook;
 use DateTimeImmutable;
 use DateTimeZone;
 use JsonException;
+use KaririCode\Webhook\Exception\InvalidDataException;
+use KaririCode\Webhook\Exception\InvalidIdException;
 use KaririCode\Webhook\Exception\InvalidMessageException;
+use KaririCode\Webhook\Exception\InvalidPayloadException;
+use KaririCode\Webhook\Exception\InvalidTypeException;
+use KaririCode\Webhook\Exception\PayloadTooLargeException;
 use stdClass;
 
 /**
@@ -86,7 +91,7 @@ final readonly class WebhookMessage
         self::checkType($type);
 
         if ($data !== [] && array_is_list($data)) {
-            throw InvalidMessageException::invalidData('a list is not an object');
+            throw InvalidDataException::notAnObject();
         }
 
         $utc = $timestamp->setTimezone(new DateTimeZone('UTC'));
@@ -94,7 +99,7 @@ final readonly class WebhookMessage
         try {
             $payload = json_encode(['type' => $type, 'timestamp' => $utc->format(self::FORMAT), 'data' => $data === [] ? new stdClass() : $data], self::JSON);
         } catch (JsonException $e) {
-            throw InvalidMessageException::invalidData(lcfirst($e->getMessage()));
+            throw InvalidDataException::notEncodable($e);
         }
 
         self::checkSize($payload);
@@ -116,11 +121,11 @@ final readonly class WebhookMessage
         $data = self::map($decoded['data'] ?? null);
 
         if ($type === null || preg_match(self::TYPE_PATTERN, $type) !== 1) {
-            throw InvalidMessageException::invalidPayload('the type must be a string such as invoice.paid');
+            throw InvalidPayloadException::typeNotAString();
         }
 
         if ($data === null) {
-            throw InvalidMessageException::invalidPayload('the data must be a JSON object');
+            throw InvalidPayloadException::dataNotAnObject();
         }
 
         return new self(id: $id, type: $type, timestamp: self::dateTime($decoded['timestamp'] ?? null), data: $data, payload: $payload);
@@ -136,7 +141,7 @@ final readonly class WebhookMessage
         try {
             return self::object(json_decode($payload, true, flags: JSON_THROW_ON_ERROR));
         } catch (JsonException) {
-            throw InvalidMessageException::invalidPayload('it is not JSON');
+            throw InvalidPayloadException::notJson();
         }
     }
 
@@ -147,7 +152,7 @@ final readonly class WebhookMessage
      */
     private static function object(mixed $value): array
     {
-        return is_array($value) ? $value : throw InvalidMessageException::invalidPayload('it is not a JSON object');
+        return is_array($value) ? $value : throw InvalidPayloadException::notAnObject();
     }
 
     private static function text(mixed $value): ?string
@@ -165,7 +170,7 @@ final readonly class WebhookMessage
     private static function checkId(string $id): void
     {
         if (preg_match(self::ID_PATTERN, $id) !== 1) {
-            throw InvalidMessageException::invalidId();
+            throw InvalidIdException::malformed();
         }
     }
 
@@ -173,7 +178,7 @@ final readonly class WebhookMessage
     private static function checkType(string $type): void
     {
         if (preg_match(self::TYPE_PATTERN, $type) !== 1) {
-            throw InvalidMessageException::invalidType();
+            throw InvalidTypeException::malformed();
         }
     }
 
@@ -181,7 +186,7 @@ final readonly class WebhookMessage
     private static function checkSize(string $payload): void
     {
         if (strlen($payload) > self::MAX_PAYLOAD_BYTES) {
-            throw InvalidMessageException::payloadTooLarge(self::MAX_PAYLOAD_BYTES);
+            throw PayloadTooLargeException::beyond(self::MAX_PAYLOAD_BYTES);
         }
     }
 
@@ -193,13 +198,13 @@ final readonly class WebhookMessage
     private static function dateTime(mixed $value): DateTimeImmutable
     {
         if (!is_string($value) || preg_match(self::DATE_TIME, $value, $match) !== 1) {
-            throw InvalidMessageException::invalidPayload('the timestamp must be an ISO 8601 date-time such as 2022-11-03T20:26:10.344522Z');
+            throw InvalidPayloadException::timestampMalformed();
         }
 
         $parsed = new DateTimeImmutable($value);
 
         if ($parsed->format('Y-m-d') !== $match['date']) {
-            throw InvalidMessageException::invalidPayload('the timestamp names a date that does not exist');
+            throw InvalidPayloadException::timestampNotADate();
         }
 
         return $parsed->setTimezone(new DateTimeZone('UTC'));

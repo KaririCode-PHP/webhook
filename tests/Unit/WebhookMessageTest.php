@@ -5,7 +5,11 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Tests\Unit;
 
 use DateTimeImmutable;
-use KaririCode\Webhook\Exception\InvalidMessageException;
+use KaririCode\Webhook\Exception\InvalidDataException;
+use KaririCode\Webhook\Exception\InvalidIdException;
+use KaririCode\Webhook\Exception\InvalidPayloadException;
+use KaririCode\Webhook\Exception\InvalidTypeException;
+use KaririCode\Webhook\Exception\PayloadTooLargeException;
 use KaririCode\Webhook\WebhookMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -61,7 +65,7 @@ final class WebhookMessageTest extends TestCase
     #[DataProvider('invalidIds')]
     public function anIdBreakingTheRuleIsRefused(string $id): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidId());
+        $this->expectExceptionObject(InvalidIdException::malformed());
 
         WebhookMessage::create('ping', [], new DateTimeImmutable(), $id);
     }
@@ -92,7 +96,7 @@ final class WebhookMessageTest extends TestCase
     #[DataProvider('invalidTypes')]
     public function aTypeBreakingTheRuleIsRefused(string $type): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidType());
+        $this->expectExceptionObject(InvalidTypeException::malformed());
 
         self::message($type, []);
     }
@@ -107,7 +111,7 @@ final class WebhookMessageTest extends TestCase
     #[Test]
     public function aListIsNotAnObject(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidData('a list is not an object'));
+        $this->expectExceptionObject(InvalidDataException::notAnObject());
 
         self::message('ping', ['a', 'b']);
     }
@@ -115,17 +119,27 @@ final class WebhookMessageTest extends TestCase
     #[Test]
     public function dataJsonCannotEncodeIsRefusedWithTheReason(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidData('malformed UTF-8 characters, possibly incorrectly encoded'));
-
-        self::message('ping', ['name' => "\xB1"]);
+        try {
+            self::message('ping', ['name' => "\xB1"]);
+            self::fail('the data was accepted');
+        } catch (InvalidDataException $e) {
+            self::assertSame('[WH_4102] The data must encode as a JSON object: JSON cannot encode it.', $e->getMessage());
+            self::assertInstanceOf(\JsonException::class, $e->getPrevious());
+            self::assertSame('Malformed UTF-8 characters, possibly incorrectly encoded', $e->getPrevious()->getMessage(), 'the reason stays in the previous exception (E-047)');
+        }
     }
 
     #[Test]
     public function aNumberJsonCannotHoldIsRefused(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidData('inf and NaN cannot be JSON encoded'));
-
-        self::message('ping', ['ratio' => NAN]);
+        try {
+            self::message('ping', ['ratio' => NAN]);
+            self::fail('the data was accepted');
+        } catch (InvalidDataException $e) {
+            self::assertSame('[WH_4102] The data must encode as a JSON object: JSON cannot encode it.', $e->getMessage());
+            self::assertInstanceOf(\JsonException::class, $e->getPrevious());
+            self::assertSame('Inf and NaN cannot be JSON encoded', $e->getPrevious()->getMessage(), 'the reason stays in the previous exception (E-047)');
+        }
     }
 
     #[Test]
@@ -136,7 +150,7 @@ final class WebhookMessageTest extends TestCase
 
         self::assertSame(WebhookMessage::MAX_PAYLOAD_BYTES, strlen($largest->payload));
 
-        $this->expectExceptionObject(InvalidMessageException::payloadTooLarge(WebhookMessage::MAX_PAYLOAD_BYTES));
+        $this->expectExceptionObject(PayloadTooLargeException::beyond(WebhookMessage::MAX_PAYLOAD_BYTES));
 
         self::message('ping', ['x' => str_repeat('y', WebhookMessage::MAX_PAYLOAD_BYTES - $overhead + 1)]);
     }
@@ -171,16 +185,16 @@ final class WebhookMessageTest extends TestCase
         self::assertSame([], WebhookMessage::fromPayload('m', '{"type":"a",' . self::TIMESTAMP . ',"data":[]}')->data);
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{string, InvalidPayloadException}> */
     public static function invalidPayloads(): iterable
     {
         $time = self::TIMESTAMP;
-        $type = 'the type must be a string such as invoice.paid';
-        $data = 'the data must be a JSON object';
-        $iso = 'the timestamp must be an ISO 8601 date-time such as 2022-11-03T20:26:10.344522Z';
+        $type = InvalidPayloadException::typeNotAString();
+        $data = InvalidPayloadException::dataNotAnObject();
+        $iso = InvalidPayloadException::timestampMalformed();
 
-        yield 'not JSON' => ['{"type":', 'it is not JSON'];
-        yield 'a string' => ['"invoice.paid"', 'it is not a JSON object'];
+        yield 'not JSON' => ['{"type":', InvalidPayloadException::notJson()];
+        yield 'a string' => ['"invoice.paid"', InvalidPayloadException::notAnObject()];
         yield 'a list' => ['[1,2]', $type];
         yield 'no type' => ["{{$time},\"data\":{}}", $type];
         yield 'a number as type' => ["{\"type\":1,{$time},\"data\":{}}", $type];
@@ -196,14 +210,14 @@ final class WebhookMessageTest extends TestCase
         yield 'hour 24' => ['{"type":"a","timestamp":"2026-12-16T24:00:00Z","data":{}}', $iso];
         yield 'a leap second' => ['{"type":"a","timestamp":"2026-12-31T23:59:60Z","data":{}}', $iso];
         yield 'ten fraction digits' => ['{"type":"a","timestamp":"2026-12-16T12:00:00.1234567890Z","data":{}}', $iso];
-        yield 'a day February lacks' => ['{"type":"a","timestamp":"2026-02-30T12:00:00Z","data":{}}', 'the timestamp names a date that does not exist'];
+        yield 'a day February lacks' => ['{"type":"a","timestamp":"2026-02-30T12:00:00Z","data":{}}', InvalidPayloadException::timestampNotADate()];
     }
 
     #[Test]
     #[DataProvider('invalidPayloads')]
-    public function fromPayloadRefusesWhatIsNotAStandardWebhooksMessage(string $payload, string $rule): void
+    public function fromPayloadRefusesWhatIsNotAStandardWebhooksMessage(string $payload, InvalidPayloadException $expected): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidPayload($rule));
+        $this->expectExceptionObject($expected);
 
         WebhookMessage::fromPayload('msg_1', $payload);
     }
@@ -211,7 +225,7 @@ final class WebhookMessageTest extends TestCase
     #[Test]
     public function fromPayloadChecksTheId(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidId());
+        $this->expectExceptionObject(InvalidIdException::malformed());
 
         WebhookMessage::fromPayload('msg.1', self::message('ping', [])->payload);
     }
@@ -219,7 +233,7 @@ final class WebhookMessageTest extends TestCase
     #[Test]
     public function fromPayloadChecksTheSizeBeforeDecoding(): void
     {
-        $this->expectExceptionObject(InvalidMessageException::payloadTooLarge(WebhookMessage::MAX_PAYLOAD_BYTES));
+        $this->expectExceptionObject(PayloadTooLargeException::beyond(WebhookMessage::MAX_PAYLOAD_BYTES));
 
         WebhookMessage::fromPayload('msg_1', str_repeat(' ', WebhookMessage::MAX_PAYLOAD_BYTES + 1));
     }

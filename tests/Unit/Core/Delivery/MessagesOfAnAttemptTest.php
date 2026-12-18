@@ -14,8 +14,9 @@ use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Exception\DeliveryFailedException;
 use KaririCode\Webhook\Exception\EndpointGoneException;
 use KaririCode\Webhook\Exception\HttpProtocolException;
-use KaririCode\Webhook\Exception\InvalidMessageException;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\InvalidHeaderException;
+use KaririCode\Webhook\Exception\MalformedResponseException;
+use KaririCode\Webhook\Exception\NoSecretException;
 use KaririCode\Webhook\Secret;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -45,7 +46,7 @@ final class MessagesOfAnAttemptTest extends TestCase
     #[Test]
     public function anEndpointNeedsASecret(): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::noSecret());
+        $this->expectExceptionObject(NoSecretException::given());
 
         new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'));
     }
@@ -79,7 +80,7 @@ final class MessagesOfAnAttemptTest extends TestCase
     #[DataProvider('invalidHeaders')]
     public function aHeaderThatCouldBreakTheRequestIsRefused(string $name, string $value): void
     {
-        $this->expectExceptionObject(InvalidMessageException::invalidHeader($name));
+        $this->expectExceptionObject(InvalidHeaderException::named($name));
 
         new WebhookRequest(EndpointUrl::parse('https://hooks.example.com/in'), [$name => $value], '{}');
     }
@@ -95,7 +96,7 @@ final class MessagesOfAnAttemptTest extends TestCase
                 new WebhookResponse($status);
                 self::fail("status {$status} was accepted");
             } catch (HttpProtocolException $e) {
-                self::assertEquals(HttpProtocolException::malformed('status code'), $e);
+                self::assertEquals(MalformedResponseException::statusCode(), $e);
             }
         }
     }

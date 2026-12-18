@@ -38,13 +38,13 @@ use KaririCode\Exception\PermissionDeniedException;
  */
 final class AddressRejectedException extends PermissionDeniedException implements WebhookException
 {
-    private function __construct(WebhookCode $code, string $message)
+    private function __construct(string $message)
     {
-        parent::__construct(errorCode: $code, message: $message);
+        parent::__construct(errorCode: WebhookCode::AddressRejected, message: $message);
     }
 
     public static function notPermitted(): self
     {
-        return new self(WebhookCode::AddressRejected, 'The endpoint resolves to an address that is not public (loopback, private, link-local, multicast or reserved), and the address policy does not allow it.');
+        return new self('The endpoint resolves to an address that is not public (loopback, private, link-local, multicast or reserved), and the address policy does not allow it.');
     }
 }

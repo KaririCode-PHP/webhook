@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook;
 
+use KaririCode\Webhook\Exception\InvalidSecretException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use SensitiveParameter;
 use SensitiveParameterValue;
@@ -62,7 +63,7 @@ final readonly class Secret
         $bytes = preg_match(self::BASE64, $encoded) === 1 ? base64_decode($encoded, true) : false;
 
         if ($bytes === false) {
-            throw WebhookConfigurationException::invalidSecret(self::MIN_BYTES, self::MAX_BYTES);
+            throw InvalidSecretException::outOfRange(self::MIN_BYTES, self::MAX_BYTES);
         }
 
         return self::fromBytes($bytes);
@@ -76,7 +77,7 @@ final readonly class Secret
     public static function fromBytes(#[SensitiveParameter] string $bytes): self
     {
         if (strlen($bytes) < self::MIN_BYTES || strlen($bytes) > self::MAX_BYTES) {
-            throw WebhookConfigurationException::invalidSecret(self::MIN_BYTES, self::MAX_BYTES);
+            throw InvalidSecretException::outOfRange(self::MIN_BYTES, self::MAX_BYTES);
         }
 
         return new self(new SensitiveParameterValue($bytes));
@@ -90,7 +91,7 @@ final readonly class Secret
     public static function generate(int $bytes = self::DEFAULT_BYTES): self
     {
         if ($bytes < self::MIN_BYTES || $bytes > self::MAX_BYTES) {
-            throw WebhookConfigurationException::invalidSecret(self::MIN_BYTES, self::MAX_BYTES);
+            throw InvalidSecretException::outOfRange(self::MIN_BYTES, self::MAX_BYTES);
         }
 
         return new self(new SensitiveParameterValue(random_bytes($bytes)));

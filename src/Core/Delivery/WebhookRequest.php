@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Core\Delivery;
 
+use KaririCode\Webhook\Exception\InvalidHeaderException;
 use KaririCode\Webhook\Exception\InvalidMessageException;
 
 /**
@@ -48,7 +49,7 @@ final readonly class WebhookRequest
                 || preg_match('/\A[\t\x20-\x7E]*\z/', $value) !== 1
                 || in_array(strtolower($name), self::FRAMING, true)
             ) {
-                throw InvalidMessageException::invalidHeader($name);
+                throw InvalidHeaderException::named($name);
             }
         }
     }

@@ -36,13 +36,13 @@ use KaririCode\Exception\DeadlineExceededException;
  */
 final class DeliveryTimeoutException extends DeadlineExceededException implements WebhookException
 {
-    private function __construct(WebhookCode $code, string $message)
+    private function __construct(string $message)
     {
-        parent::__construct(errorCode: $code, message: $message);
+        parent::__construct(errorCode: WebhookCode::TimedOut, message: $message);
     }
 
     public static function after(float $seconds): self
     {
-        return new self(WebhookCode::TimedOut, "The endpoint did not answer within {$seconds} seconds.");
+        return new self("The endpoint did not answer within {$seconds} seconds.");
     }
 }

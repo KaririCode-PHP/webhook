@@ -42,7 +42,7 @@ messages, schedule attempts, manage endpoints or speak v2a (ADR-006).
 | `Core\Network\AddressRange` | `@internal` | a CIDR range |
 | `Exception\WebhookCode` | `@api` | the codes 4100–4199 |
 | `Exception\WebhookException` | `@api` | the marker every exception implements |
-| ten exceptions in `Exception\` | `@api` | §8 |
+| 32 exceptions and the five interfaces of the blocks in `Exception\` | `@api` | §8 |
 
 Every class is final and, apart from the exceptions, readonly
 (SpecConformanceTest).
@@ -151,7 +151,14 @@ the schedule, never shortened (DispatcherTest).
 ## 8. Errors
 
 Codes 4100–4199, prefix WH; the layout, the exceptions and their families
-are in ADR-007 and the README (ExceptionsTest, CodeBlockRegistryTest).
+are in ADR-007 and the README (ExceptionsTest, CodeBlockRegistryTest). Every
+failure is one final class whose private constructor fixes its code, and
+every rule has its own named constructor (ADR-008);
+`InvalidMessageException`, `WebhookConfigurationException`,
+`VerificationFailedException`, `ConnectionFailedException` and
+`HttpProtocolException` are interfaces that take the failures of their
+block. A message never repeats a URL, a secret, a received value or the
+text of a dependency (E-047).
 
 ## 9. Conformance
 

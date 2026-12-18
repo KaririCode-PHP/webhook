@@ -17,8 +17,11 @@ use KaririCode\Webhook\Core\Delivery\WebhookRequest;
 use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Core\Network\AddressPolicy;
 use KaririCode\Webhook\Exception\ConnectionFailedException;
+use KaririCode\Webhook\Exception\ConnectionLostException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
-use KaririCode\Webhook\Exception\HttpProtocolException;
+use KaririCode\Webhook\Exception\MalformedResponseException;
+use KaririCode\Webhook\Exception\ResponseTooLargeException;
+use KaririCode\Webhook\Exception\TlsFailedException;
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\Tests\Support\FixedClock;
 use KaririCode\Webhook\Tests\Support\HttpsServerProcess;
@@ -166,7 +169,7 @@ final class HttpsDeliveryTest extends TestCase
     {
         $server = $this->serve('close');
 
-        $this->expectExceptionObject(ConnectionFailedException::connectionLost());
+        $this->expectExceptionObject(ConnectionLostException::beforeResponse());
 
         self::sender()->send(self::request($server));
     }
@@ -176,7 +179,7 @@ final class HttpsDeliveryTest extends TestCase
     {
         $server = $this->serve('garbage');
 
-        $this->expectExceptionObject(HttpProtocolException::malformed('status line'));
+        $this->expectExceptionObject(MalformedResponseException::statusLine());
 
         self::sender()->send(self::request($server));
     }
@@ -186,7 +189,7 @@ final class HttpsDeliveryTest extends TestCase
     {
         $server = $this->serve('huge');
 
-        $this->expectExceptionObject(HttpProtocolException::tooLarge(HttpStream::MAX_HEAD));
+        $this->expectExceptionObject(ResponseTooLargeException::beyond(HttpStream::MAX_HEAD));
 
         self::sender()->send(self::request($server));
     }
@@ -196,7 +199,7 @@ final class HttpsDeliveryTest extends TestCase
     {
         $server = $this->serve('plain');
 
-        $this->expectExceptionObject(ConnectionFailedException::tlsFailed());
+        $this->expectExceptionObject(TlsFailedException::handshake());
 
         self::sender()->send(self::request($server));
     }
@@ -206,7 +209,7 @@ final class HttpsDeliveryTest extends TestCase
     {
         $server = $this->serve('status:200');
 
-        $this->expectExceptionObject(ConnectionFailedException::tlsFailed());
+        $this->expectExceptionObject(TlsFailedException::handshake());
 
         new StreamSender(new AddressPolicy('127.0.0.0/8'), new StaticResolver(['localhost' => ['127.0.0.1']]), 5.0)->send(self::request($server));
     }
@@ -216,7 +219,7 @@ final class HttpsDeliveryTest extends TestCase
     {
         $server = $this->serve('status:200');
 
-        $this->expectExceptionObject(ConnectionFailedException::tlsFailed());
+        $this->expectExceptionObject(TlsFailedException::handshake());
 
         // The certificate names localhost; the URL names the address.
         self::sender()->send(new WebhookRequest(EndpointUrl::parse('https://127.0.0.1:' . $server->port . '/in'), [], '{}'));

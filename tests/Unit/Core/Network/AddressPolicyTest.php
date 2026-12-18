@@ -6,7 +6,7 @@ namespace KaririCode\Webhook\Tests\Unit\Core\Network;
 
 use KaririCode\Webhook\Core\Network\AddressPolicy;
 use KaririCode\Webhook\Core\Network\AddressRange;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\InvalidRangeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -125,7 +125,7 @@ final class AddressPolicyTest extends TestCase
     #[Test]
     public function aRangeThatIsNotOneIsRefused(): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidRange());
+        $this->expectExceptionObject(InvalidRangeException::malformed());
 
         new AddressPolicy('10.0.0.0/8', 'intranet');
     }

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Tests\Unit;
 
 use DateTimeImmutable;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\NoSecretException;
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\Signer;
 use KaririCode\Webhook\WebhookMessage;
@@ -54,7 +54,7 @@ final class SignerTest extends TestCase
     #[Test]
     public function signingNeedsASecret(): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::noSecret());
+        $this->expectExceptionObject(NoSecretException::given());
 
         new Signer()->headers(WebhookMessage::create('ping', [], new DateTimeImmutable()), new DateTimeImmutable());
     }

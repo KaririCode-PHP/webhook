@@ -4,6 +4,39 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [3.0.0] — 2026-12-18
+
+Conformance with KaririCode Specification 4.8.1: one final class per
+failure and one named constructor per rule (ADR-008). Codes, families and
+messages keep their meaning, except for data JSON cannot encode.
+
+### Changed
+
+- **Breaking:** each `WebhookCode` case has its own final class, whose
+  private constructor fixes the code: 27 classes replace the shared
+  `InvalidMessageException` (4100–4105), `WebhookConfigurationException`
+  (4120–4128), `VerificationFailedException` (4140–4145),
+  `ConnectionFailedException` (4161–4164) and `HttpProtocolException`
+  (4166–4167), which become interfaces of `WebhookException`, so a `catch`
+  of them keeps working. The five classes with one code no longer take it
+  in their constructor. The README maps every code to its class and named
+  constructors.
+- **Breaking:** no named constructor takes a part of its message:
+  `invalidUrl($rule)`, `invalidPayload($rule)`, `invalidSchedule($rule)`,
+  `invalidData($reason)` and `malformed($part)` split into one named
+  constructor per rule, such as `InvalidUrlException::notHttps()`.
+- **Breaking:** data JSON cannot encode raises
+  `InvalidDataException::notEncodable()`, whose message no longer repeats
+  the encoder's: the `JsonException` is the previous exception (E-047).
+- What varies is typed data on the failure: `$header`, `$limit`,
+  `$minimum`, `$maximum`, `$attempts`, `$tolerance`, `$error`.
+- Tests carry `#[Test]` and no `test` prefix (§19.8); `ExceptionShapeTest`
+  and `TestNamesTest` check §8.4 and §19.8.
+
+### Added
+
+- Devkit 1.9.0 in CI, pinned by its SHA-256.
+
 ## [2.0.0] — 2026-12-16
 
 The folders of `src/` follow the project structure of the KaririCode

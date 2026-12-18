@@ -8,8 +8,12 @@ use KaririCode\Webhook\Core\Network\AddressPolicy;
 use KaririCode\Webhook\Core\Network\Resolver;
 use KaririCode\Webhook\Core\Network\SystemResolver;
 use KaririCode\Webhook\Exception\AddressRejectedException;
+use KaririCode\Webhook\Exception\ConnectFailedException;
 use KaririCode\Webhook\Exception\ConnectionFailedException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
+use KaririCode\Webhook\Exception\InvalidCaFileException;
+use KaririCode\Webhook\Exception\InvalidTimeoutException;
+use KaririCode\Webhook\Exception\UnresolvedHostException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use Override;
 
@@ -60,11 +64,11 @@ final readonly class StreamSender implements Sender
         private ?string $caFile = null,
     ) {
         if (!($timeoutSeconds > 0.0 && $timeoutSeconds <= self::MAX_TIMEOUT)) {
-            throw WebhookConfigurationException::invalidTimeout(self::MAX_TIMEOUT);
+            throw InvalidTimeoutException::outOfRange(self::MAX_TIMEOUT);
         }
 
         if ($caFile !== null && !(is_file($caFile) && is_readable($caFile))) {
-            throw WebhookConfigurationException::invalidCaFile();
+            throw InvalidCaFileException::unreadable();
         }
     }
 
@@ -96,7 +100,7 @@ final readonly class StreamSender implements Sender
         $addresses = $url->literal ? [$url->host] : $this->resolver->resolve($url->host);
 
         if ($addresses === []) {
-            throw ConnectionFailedException::unresolved();
+            throw UnresolvedHostException::noAddress();
         }
 
         foreach ($addresses as $address) {
@@ -140,7 +144,7 @@ final readonly class StreamSender implements Sender
         }
 
         if ($stream === false) {
-            throw $deadline->expired() ? DeliveryTimeoutException::after($this->timeoutSeconds) : ConnectionFailedException::connectFailed($error > 0 ? $error : 0);
+            throw $deadline->expired() ? DeliveryTimeoutException::after($this->timeoutSeconds) : ConnectFailedException::withError($error > 0 ? $error : 0);
         }
 
         $exchange = new HttpStream(stream: $stream, deadline: $deadline, timeout: $this->timeoutSeconds);

@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
 use KaririCode\Webhook\Core\Delivery\EndpointUrl;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\InvalidUrlException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -14,10 +14,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(EndpointUrl::class)]
 final class EndpointUrlTest extends TestCase
 {
-    private const string HOST = 'the host must be a DNS name or an IP address';
-
-    private const string TARGET = 'the path and the query must be printable ASCII with valid percent-encoding, without a fragment';
-
     /** @return iterable<string, array{string, string, int, string, bool, string, string}> */
     public static function valid(): iterable
     {
@@ -54,7 +50,7 @@ final class EndpointUrlTest extends TestCase
 
         self::assertSame(2048, strlen(EndpointUrl::parse($prefix . str_repeat('a', 2048 - strlen($prefix)))->value));
 
-        $this->expectExceptionObject(WebhookConfigurationException::invalidUrl('it is longer than 2048 bytes'));
+        $this->expectExceptionObject(InvalidUrlException::tooLong(2048));
 
         EndpointUrl::parse($prefix . str_repeat('a', 2049 - strlen($prefix)));
     }
@@ -67,16 +63,16 @@ final class EndpointUrlTest extends TestCase
         self::assertSame(253, strlen($host));
         self::assertSame($host, EndpointUrl::parse('https://' . $host)->host);
 
-        $this->expectExceptionObject(WebhookConfigurationException::invalidUrl(self::HOST));
+        $this->expectExceptionObject(InvalidUrlException::malformedHost());
 
         EndpointUrl::parse('https://a' . $host);
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{string, InvalidUrlException}> */
     public static function invalid(): iterable
     {
-        $scheme = 'the scheme must be https';
-        $port = 'the port must be 1 to 65535';
+        $scheme = InvalidUrlException::notHttps();
+        $port = InvalidUrlException::portOutOfRange();
 
         yield 'http' => ['http://hooks.example.com/in', $scheme];
         yield 'no scheme' => ['hooks.example.com/in', $scheme];
@@ -84,36 +80,36 @@ final class EndpointUrlTest extends TestCase
         yield 'another scheme' => ['ftp://hooks.example.com/', $scheme];
         yield 'one slash' => ['https:/hooks.example.com/', $scheme];
         yield 'a leading space' => [' https://hooks.example.com/', $scheme];
-        yield 'credentials' => ['https://localhost:8080@hooks.example.com/', 'it must not hold credentials'];
-        yield 'an at sign before the host' => ['https://@hooks.example.com/', 'it must not hold credentials'];
-        yield 'a fragment' => ['https://hooks.example.com/in#part', self::TARGET];
-        yield 'a fragment after the host' => ['https://hooks.example.com#part', self::TARGET];
-        yield 'a space in the path' => ['https://hooks.example.com/a b', self::TARGET];
-        yield 'beyond ASCII in the path' => ['https://hooks.example.com/ação', self::TARGET];
-        yield 'a line break in the query' => ["https://hooks.example.com/?a=1\r\nX: y", self::TARGET];
-        yield 'a backslash in the path' => ['https://hooks.example.com/a\b', self::TARGET];
-        yield 'a broken percent-encoding' => ['https://hooks.example.com/%zz', self::TARGET];
-        yield 'a percent at the end' => ['https://hooks.example.com/a%', self::TARGET];
-        yield 'a percent with one digit' => ['https://hooks.example.com/a%2', self::TARGET];
-        yield 'no host' => ['https:///in', self::HOST];
-        yield 'an empty IPv6 literal' => ['https://[]/in', self::HOST];
-        yield 'an IPv6 literal that is not one' => ['https://[fe80::1%25eth0]/', self::HOST];
-        yield 'an IPv4 address in brackets' => ['https://[203.0.114.7]/', self::HOST];
-        yield 'a short IPv4 form' => ['https://127.1/', self::HOST];
-        yield 'a decimal IPv4 address' => ['https://2130706433/', self::HOST];
-        yield 'a hexadecimal last label' => ['https://0x7f.0x0.0x0.0x1/', self::HOST];
-        yield 'a bare 0x' => ['https://a.0x/', self::HOST];
-        yield 'a leading zero in IPv4' => ['https://010.0.0.1/', self::HOST];
-        yield 'five numeric labels' => ['https://1.2.3.4.5/', self::HOST];
-        yield 'an underscore' => ['https://hooks_in.example.com/', self::HOST];
-        yield 'a leading hyphen' => ['https://-hooks.example.com/', self::HOST];
-        yield 'a trailing hyphen' => ['https://hooks-.example.com/', self::HOST];
-        yield 'an empty label' => ['https://hooks..example.com/', self::HOST];
-        yield 'a trailing dot' => ['https://hooks.example.com./', self::HOST];
-        yield 'a label of 64 characters' => ['https://' . str_repeat('a', 64) . '.example/', self::HOST];
-        yield 'beyond ASCII in the host' => ['https://ação.example/', self::HOST];
-        yield 'a bracket in a name' => ['https://hooks]example.com/', self::HOST];
-        yield 'two colons' => ['https://hooks.example.com:80:80/', self::HOST];
+        yield 'credentials' => ['https://localhost:8080@hooks.example.com/', InvalidUrlException::holdsCredentials()];
+        yield 'an at sign before the host' => ['https://@hooks.example.com/', InvalidUrlException::holdsCredentials()];
+        yield 'a fragment' => ['https://hooks.example.com/in#part', InvalidUrlException::malformedPathOrQuery()];
+        yield 'a fragment after the host' => ['https://hooks.example.com#part', InvalidUrlException::malformedPathOrQuery()];
+        yield 'a space in the path' => ['https://hooks.example.com/a b', InvalidUrlException::malformedPathOrQuery()];
+        yield 'beyond ASCII in the path' => ['https://hooks.example.com/ação', InvalidUrlException::malformedPathOrQuery()];
+        yield 'a line break in the query' => ["https://hooks.example.com/?a=1\r\nX: y", InvalidUrlException::malformedPathOrQuery()];
+        yield 'a backslash in the path' => ['https://hooks.example.com/a\b', InvalidUrlException::malformedPathOrQuery()];
+        yield 'a broken percent-encoding' => ['https://hooks.example.com/%zz', InvalidUrlException::malformedPathOrQuery()];
+        yield 'a percent at the end' => ['https://hooks.example.com/a%', InvalidUrlException::malformedPathOrQuery()];
+        yield 'a percent with one digit' => ['https://hooks.example.com/a%2', InvalidUrlException::malformedPathOrQuery()];
+        yield 'no host' => ['https:///in', InvalidUrlException::malformedHost()];
+        yield 'an empty IPv6 literal' => ['https://[]/in', InvalidUrlException::malformedHost()];
+        yield 'an IPv6 literal that is not one' => ['https://[fe80::1%25eth0]/', InvalidUrlException::malformedHost()];
+        yield 'an IPv4 address in brackets' => ['https://[203.0.114.7]/', InvalidUrlException::malformedHost()];
+        yield 'a short IPv4 form' => ['https://127.1/', InvalidUrlException::malformedHost()];
+        yield 'a decimal IPv4 address' => ['https://2130706433/', InvalidUrlException::malformedHost()];
+        yield 'a hexadecimal last label' => ['https://0x7f.0x0.0x0.0x1/', InvalidUrlException::malformedHost()];
+        yield 'a bare 0x' => ['https://a.0x/', InvalidUrlException::malformedHost()];
+        yield 'a leading zero in IPv4' => ['https://010.0.0.1/', InvalidUrlException::malformedHost()];
+        yield 'five numeric labels' => ['https://1.2.3.4.5/', InvalidUrlException::malformedHost()];
+        yield 'an underscore' => ['https://hooks_in.example.com/', InvalidUrlException::malformedHost()];
+        yield 'a leading hyphen' => ['https://-hooks.example.com/', InvalidUrlException::malformedHost()];
+        yield 'a trailing hyphen' => ['https://hooks-.example.com/', InvalidUrlException::malformedHost()];
+        yield 'an empty label' => ['https://hooks..example.com/', InvalidUrlException::malformedHost()];
+        yield 'a trailing dot' => ['https://hooks.example.com./', InvalidUrlException::malformedHost()];
+        yield 'a label of 64 characters' => ['https://' . str_repeat('a', 64) . '.example/', InvalidUrlException::malformedHost()];
+        yield 'beyond ASCII in the host' => ['https://ação.example/', InvalidUrlException::malformedHost()];
+        yield 'a bracket in a name' => ['https://hooks]example.com/', InvalidUrlException::malformedHost()];
+        yield 'two colons' => ['https://hooks.example.com:80:80/', InvalidUrlException::malformedHost()];
         yield 'an empty port' => ['https://hooks.example.com:/', $port];
         yield 'port 0' => ['https://hooks.example.com:0/', $port];
         yield 'a port with a leading zero' => ['https://hooks.example.com:0443/', $port];
@@ -123,9 +119,9 @@ final class EndpointUrlTest extends TestCase
 
     #[Test]
     #[DataProvider('invalid')]
-    public function refusesWhatIsNotAStrictHttpsUrl(string $url, string $rule): void
+    public function refusesWhatIsNotAStrictHttpsUrl(string $url, InvalidUrlException $expected): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidUrl($rule));
+        $this->expectExceptionObject($expected);
 
         EndpointUrl::parse($url);
     }

@@ -5,6 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Webhook;
 
 use DateTimeImmutable;
+use KaririCode\Webhook\Exception\InvalidToleranceException;
+use KaririCode\Webhook\Exception\MalformedHeaderException;
+use KaririCode\Webhook\Exception\MissingHeaderException;
+use KaririCode\Webhook\Exception\NoSecretException;
+use KaririCode\Webhook\Exception\NoSupportedSignatureException;
+use KaririCode\Webhook\Exception\SignatureMismatchException;
+use KaririCode\Webhook\Exception\TimestampTooNewException;
+use KaririCode\Webhook\Exception\TimestampTooOldException;
 use KaririCode\Webhook\Exception\VerificationFailedException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use Psr\Clock\ClockInterface;
@@ -70,11 +78,11 @@ final readonly class Verifier
     public function __construct(array $secrets, private ClockInterface $clock = new SystemClock(), private int $toleranceSeconds = self::DEFAULT_TOLERANCE)
     {
         if ($secrets === []) {
-            throw WebhookConfigurationException::noSecret();
+            throw NoSecretException::given();
         }
 
         if ($toleranceSeconds < 1 || $toleranceSeconds > self::MAX_TOLERANCE) {
-            throw WebhookConfigurationException::invalidTolerance(self::MAX_TOLERANCE);
+            throw InvalidToleranceException::outOfRange(self::MAX_TOLERANCE);
         }
 
         $this->secrets = $secrets;
@@ -94,7 +102,7 @@ final readonly class Verifier
         $signatures = self::header($fields, 'webhook-signature');
 
         if (preg_match(WebhookMessage::ID_PATTERN, $id) !== 1) {
-            throw VerificationFailedException::malformedHeader('webhook-id');
+            throw MalformedHeaderException::named('webhook-id');
         }
 
         $sent = $this->checkTimestamp($timestamp);
@@ -146,11 +154,11 @@ final readonly class Verifier
         $value = $fields[$name] ?? null;
 
         if ($value === null) {
-            throw VerificationFailedException::missingHeader($name);
+            throw MissingHeaderException::named($name);
         }
 
         if (strlen($value) > self::MAX_HEADER_BYTES) {
-            throw VerificationFailedException::malformedHeader($name);
+            throw MalformedHeaderException::named($name);
         }
 
         return $value;
@@ -162,17 +170,17 @@ final readonly class Verifier
         $seconds = preg_match(self::TIMESTAMP, $timestamp) === 1 ? filter_var($timestamp, FILTER_VALIDATE_INT) : false;
 
         if ($seconds === false) {
-            throw VerificationFailedException::malformedHeader('webhook-timestamp');
+            throw MalformedHeaderException::named('webhook-timestamp');
         }
 
         $now = $this->clock->now()->getTimestamp();
 
         if ($seconds < $now - $this->toleranceSeconds) {
-            throw VerificationFailedException::timestampTooOld($this->toleranceSeconds);
+            throw TimestampTooOldException::beyond($this->toleranceSeconds);
         }
 
         if ($seconds > $now + $this->toleranceSeconds) {
-            throw VerificationFailedException::timestampTooNew($this->toleranceSeconds);
+            throw TimestampTooNewException::beyond($this->toleranceSeconds);
         }
 
         return new DateTimeImmutable('@' . $seconds);
@@ -201,6 +209,6 @@ final readonly class Verifier
             }
         }
 
-        throw $versioned ? VerificationFailedException::signatureMismatch() : VerificationFailedException::noSupportedSignature();
+        throw $versioned ? SignatureMismatchException::noSecretMatches() : NoSupportedSignatureException::inHeader();
     }
 }

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Tests\Unit;
 
+use KaririCode\Webhook\Exception\InvalidSecretException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use KaririCode\Webhook\Secret;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -73,7 +74,7 @@ final class SecretTest extends TestCase
                 $build();
                 self::fail('a secret of ' . $length . ' bytes was accepted');
             } catch (WebhookConfigurationException $e) {
-                self::assertEquals(WebhookConfigurationException::invalidSecret(24, 64), $e);
+                self::assertEquals(InvalidSecretException::outOfRange(24, 64), $e);
             }
         }
     }
@@ -93,7 +94,7 @@ final class SecretTest extends TestCase
     #[DataProvider('notBase64')]
     public function aSecretThatIsNotBase64IsRefused(string $secret): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidSecret(24, 64));
+        $this->expectExceptionObject(InvalidSecretException::outOfRange(24, 64));
 
         Secret::fromString($secret);
     }

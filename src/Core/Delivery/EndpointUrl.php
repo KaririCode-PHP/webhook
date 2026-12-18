@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Core\Delivery;
 
+use KaririCode\Webhook\Exception\InvalidUrlException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 
 /**
@@ -64,11 +65,11 @@ final readonly class EndpointUrl
     public static function parse(string $url): self
     {
         if (strlen($url) > self::MAX_BYTES) {
-            throw WebhookConfigurationException::invalidUrl('it is longer than ' . self::MAX_BYTES . ' bytes');
+            throw InvalidUrlException::tooLong(self::MAX_BYTES);
         }
 
         if (preg_match('/\Ahttps:\/\//i', $url) !== 1) {
-            throw WebhookConfigurationException::invalidUrl('the scheme must be https');
+            throw InvalidUrlException::notHttps();
         }
 
         $rest = substr($url, 8);
@@ -77,11 +78,11 @@ final readonly class EndpointUrl
         $target = substr($rest, $split);
 
         if (str_contains($authority, '@')) {
-            throw WebhookConfigurationException::invalidUrl('it must not hold credentials');
+            throw InvalidUrlException::holdsCredentials();
         }
 
         if (preg_match(self::TARGET, $target) !== 1 || preg_match('/%(?![0-9A-Fa-f]{2})/', $target) === 1) {
-            throw WebhookConfigurationException::invalidUrl('the path and the query must be printable ASCII with valid percent-encoding, without a fragment');
+            throw InvalidUrlException::malformedPathOrQuery();
         }
 
         [$host, $port, $literal] = self::authorityParts($authority);
@@ -105,7 +106,7 @@ final readonly class EndpointUrl
     private static function authorityParts(string $authority): array
     {
         if (preg_match('/\A(?<host>\[[^\]]*\]|[^:\[\]]*)(?::(?<port>\d*))?\z/', $authority, $match) !== 1) {
-            throw WebhookConfigurationException::invalidUrl('the host must be a DNS name or an IP address');
+            throw InvalidUrlException::malformedHost();
         }
 
         $port = isset($match['port']) ? self::port($match['port']) : 443;
@@ -115,7 +116,7 @@ final readonly class EndpointUrl
             $address = substr($host, 1, -1);
 
             if (filter_var($address, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6) === false) {
-                throw WebhookConfigurationException::invalidUrl('the host must be a DNS name or an IP address');
+                throw InvalidUrlException::malformedHost();
             }
 
             return [(string) inet_ntop((string) inet_pton($address)), $port, true];
@@ -134,7 +135,7 @@ final readonly class EndpointUrl
         $number = preg_match('/\A[1-9]\d{0,4}\z/', $port) === 1 ? (int) $port : null;
 
         if ($number === null || $number > 65535) {
-            throw WebhookConfigurationException::invalidUrl('the port must be 1 to 65535');
+            throw InvalidUrlException::portOutOfRange();
         }
 
         return $number;
@@ -147,7 +148,7 @@ final readonly class EndpointUrl
         $last = end($labels);
 
         if (strlen($host) > 253 || preg_match('/\A' . self::LABEL . '(?:\.' . self::LABEL . ')*\z/', $host) !== 1 || preg_match('/\A(?:\d+|0x[0-9a-f]*)\z/', $last) === 1) {
-            throw WebhookConfigurationException::invalidUrl('the host must be a DNS name or an IP address');
+            throw InvalidUrlException::malformedHost();
         }
 
         return $host;

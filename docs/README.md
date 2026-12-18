@@ -23,7 +23,7 @@ Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to
    │   tcp to a checked address · TLS 1.2+ · peer_name = host
    │   HttpStream: POST · 1xx skipped · ≤ 16 KiB of heads · one deadline
    └───────────────────────────────────────┘
-   errors → WebhookException: ten exceptions on nine families, [WH_41xx]  (ADR-007)
+   errors → WebhookException: one class per code on nine families, [WH_41xx]  (ADR-007, ADR-008)
    outcomes → delivered · retry · throttled · endpoint gone · dead-lettered  (ADR-005)
 ```
 
@@ -38,7 +38,9 @@ Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to
 | [ADR-005](adr/ADR-005-outcomes-and-the-retry-schedule.md) | Which outcome each answer leads to, and when the next attempt comes |
 | [ADR-006](adr/ADR-006-scope-and-the-compatibility-promise.md) | What 1.0.0 leaves out, and what a 1.x release may not change |
 | [ADR-007](adr/ADR-007-exceptions-and-the-wh-code-block.md) | Which family each exception belongs to, and how the WH block is laid out |
+| [ADR-008](adr/ADR-008-one-class-per-failure.md) | Why each code has its own final class and each rule its own named constructor, and which names a catch keeps |
 | [SPEC-001](spec/SPEC-001-webhook.md) | Normative behaviour: the types, the wire contract, the message, verification, sending, outcomes |
+| [QD-V480](quality/QD-V480-COMPLIANCE.md) | Specification 4.8.1 gate evidence, with its status |
 | [QD-V460](quality/QD-V460-COMPLIANCE.md) | Specification 4.6.0 gate evidence, with its status |
 | [SECURITY](../SECURITY.md) | How to report a vulnerability; the threat model and the ASVS map |
 

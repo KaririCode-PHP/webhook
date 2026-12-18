@@ -5,8 +5,14 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Tests\Unit;
 
 use DateTimeImmutable;
-use KaririCode\Webhook\Exception\VerificationFailedException;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\InvalidToleranceException;
+use KaririCode\Webhook\Exception\MalformedHeaderException;
+use KaririCode\Webhook\Exception\MissingHeaderException;
+use KaririCode\Webhook\Exception\NoSecretException;
+use KaririCode\Webhook\Exception\NoSupportedSignatureException;
+use KaririCode\Webhook\Exception\SignatureMismatchException;
+use KaririCode\Webhook\Exception\TimestampTooNewException;
+use KaririCode\Webhook\Exception\TimestampTooOldException;
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\Signer;
 use KaririCode\Webhook\SystemClock;
@@ -95,7 +101,7 @@ final class VerifierTest extends TestCase
         $headers = self::headers();
         unset($headers[$name]);
 
-        $this->expectExceptionObject(VerificationFailedException::missingHeader($name));
+        $this->expectExceptionObject(MissingHeaderException::named($name));
 
         self::verifier()->verify(self::PAYLOAD, $headers);
     }
@@ -104,7 +110,7 @@ final class VerifierTest extends TestCase
     #[DataProvider('headerNames')]
     public function aHeaderOverEightKibibytesIsMalformed(string $name): void
     {
-        $this->expectExceptionObject(VerificationFailedException::malformedHeader($name));
+        $this->expectExceptionObject(MalformedHeaderException::named($name));
 
         self::verifier()->verify(self::PAYLOAD, [$name => str_repeat('1', Verifier::MAX_HEADER_BYTES + 1)] + self::headers());
     }
@@ -129,7 +135,7 @@ final class VerifierTest extends TestCase
     #[DataProvider('malformedIds')]
     public function aMalformedIdFails(string $id): void
     {
-        $this->expectExceptionObject(VerificationFailedException::malformedHeader('webhook-id'));
+        $this->expectExceptionObject(MalformedHeaderException::named('webhook-id'));
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-id' => $id] + self::headers());
     }
@@ -151,7 +157,7 @@ final class VerifierTest extends TestCase
     #[DataProvider('malformedTimestamps')]
     public function aMalformedTimestampFails(string $timestamp): void
     {
-        $this->expectExceptionObject(VerificationFailedException::malformedHeader('webhook-timestamp'));
+        $this->expectExceptionObject(MalformedHeaderException::named('webhook-timestamp'));
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-timestamp' => $timestamp] + self::headers());
     }
@@ -167,7 +173,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function aTimestampOlderThanTheToleranceFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::timestampTooOld(300));
+        $this->expectExceptionObject(TimestampTooOldException::beyond(300));
 
         self::verifier(new DateTimeImmutable('@' . (self::NOW + 301)))->verify(self::PAYLOAD, self::headers());
     }
@@ -175,7 +181,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function aTimestampNewerThanTheToleranceFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::timestampTooNew(300));
+        $this->expectExceptionObject(TimestampTooNewException::beyond(300));
 
         self::verifier(new DateTimeImmutable('@' . (self::NOW - 301)))->verify(self::PAYLOAD, self::headers());
     }
@@ -188,7 +194,7 @@ final class VerifierTest extends TestCase
         self::assertSame(self::PAYLOAD, $verifier->verify(self::PAYLOAD, self::headers())->payload);
         self::assertSame(self::PAYLOAD, new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 1))), 1)->verify(self::PAYLOAD, self::headers())->payload);
 
-        $this->expectExceptionObject(VerificationFailedException::timestampTooOld(60));
+        $this->expectExceptionObject(TimestampTooOldException::beyond(60));
 
         new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 61))), 60)->verify(self::PAYLOAD, self::headers());
     }
@@ -196,7 +202,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function theTimestampIsCheckedBeforeTheSignature(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::timestampTooOld(300));
+        $this->expectExceptionObject(TimestampTooOldException::beyond(300));
 
         self::verifier(new DateTimeImmutable('@' . (self::NOW + 301)))->verify(self::PAYLOAD, ['webhook-signature' => 'v1,bad'] + self::headers());
     }
@@ -229,7 +235,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function aWrongSignatureFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::signatureMismatch());
+        $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => 'v1,dawfeoifkpqwoekfpqoekf'] + self::headers());
     }
@@ -237,7 +243,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function aSignatureWithMoreAfterACommaFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::signatureMismatch());
+        $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => self::SIGNATURE . ',extra'] + self::headers());
     }
@@ -245,7 +251,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function aChangedPayloadFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::signatureMismatch());
+        $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
 
         self::verifier()->verify('{"test": 2432232315}', self::headers());
     }
@@ -253,7 +259,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function anEmptyV1SignatureFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::signatureMismatch());
+        $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => 'v1,'] + self::headers());
     }
@@ -261,7 +267,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function theRightSignatureUnderAnotherVersionFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::noSupportedSignature());
+        $this->expectExceptionObject(NoSupportedSignatureException::inHeader());
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => 'v2,g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE='] + self::headers());
     }
@@ -269,7 +275,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function aListWithoutAnyV1SignatureFails(): void
     {
-        $this->expectExceptionObject(VerificationFailedException::noSupportedSignature());
+        $this->expectExceptionObject(NoSupportedSignatureException::inHeader());
 
         self::verifier()->verify(self::PAYLOAD, ['webhook-signature' => 'invalid g0hM9SsE+OTPJTGt/tmIKtSyZlE3uFJELVlNIOLJ1OE='] + self::headers());
     }
@@ -277,7 +283,7 @@ final class VerifierTest extends TestCase
     #[Test]
     public function verifyingNeedsASecret(): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::noSecret());
+        $this->expectExceptionObject(NoSecretException::given());
 
         new Verifier([]);
     }
@@ -293,7 +299,7 @@ final class VerifierTest extends TestCase
     #[DataProvider('tolerancesOutOfBounds')]
     public function theToleranceIsOneSecondToAnHour(int $tolerance): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidTolerance(3600));
+        $this->expectExceptionObject(InvalidToleranceException::outOfRange(3600));
 
         new Verifier([Secret::generate()], new FixedClock(), $tolerance);
     }

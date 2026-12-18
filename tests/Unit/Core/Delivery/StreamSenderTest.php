@@ -8,7 +8,9 @@ use KaririCode\Webhook\Core\Delivery\EndpointUrl;
 use KaririCode\Webhook\Core\Delivery\StreamSender;
 use KaririCode\Webhook\Core\Delivery\WebhookRequest;
 use KaririCode\Webhook\Exception\AddressRejectedException;
-use KaririCode\Webhook\Exception\ConnectionFailedException;
+use KaririCode\Webhook\Exception\InvalidCaFileException;
+use KaririCode\Webhook\Exception\InvalidTimeoutException;
+use KaririCode\Webhook\Exception\UnresolvedHostException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use KaririCode\Webhook\Tests\Support\StaticResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -34,7 +36,7 @@ final class StreamSenderTest extends TestCase
     #[DataProvider('timeoutsOutOfBounds')]
     public function theTimeoutIsAboveZeroAndAtMostThirtySeconds(float $timeout): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidTimeout(30.0));
+        $this->expectExceptionObject(InvalidTimeoutException::outOfRange(30.0));
 
         new StreamSender(timeoutSeconds: $timeout);
     }
@@ -56,7 +58,7 @@ final class StreamSenderTest extends TestCase
                 new StreamSender(caFile: $caFile);
                 self::fail($caFile . ' was accepted as a CA file');
             } catch (WebhookConfigurationException $e) {
-                self::assertEquals(WebhookConfigurationException::invalidCaFile(), $e);
+                self::assertEquals(InvalidCaFileException::unreadable(), $e);
             }
         }
 
@@ -66,7 +68,7 @@ final class StreamSenderTest extends TestCase
     #[Test]
     public function aNameWithoutAddressesIsUnresolved(): void
     {
-        $this->expectExceptionObject(ConnectionFailedException::unresolved());
+        $this->expectExceptionObject(UnresolvedHostException::noAddress());
 
         new StreamSender(resolver: new StaticResolver([]))->send(self::request('https://hooks.example.com/in'));
     }
