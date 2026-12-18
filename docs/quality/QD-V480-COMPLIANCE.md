@@ -30,12 +30,13 @@ tools locked in `devkit.lock`. The component version is 3.0.0, released from thi
 PHPStan and Psalm run without a baseline, and the complexity baseline
 (`tools/complexity-baseline.json`) and the `perf:audit` baseline are empty.
 
-The three escaped mutants change nothing the tests can observe without the
+The seven escaped mutants change nothing the tests can observe without the
 internet: one removes a cast of `inet_ntop()` on an address
 `filter_var()` already validated, which always returns a string
-(`EndpointUrl`); two touch the AAAA records of `SystemResolver`, which a
+(`EndpointUrl`); six touch the AAAA records of `SystemResolver` (the loop
+over them, the check of each record and the list it returns), which a
 hermetic test cannot produce, since `dns_get_record()` reads DNS and not
-the hosts file. The six mutants killed by a timeout loop forever or never
+the hosts file. The nine mutants killed by a timeout loop forever or never
 reach the deadline, which the suites detect.
 
 ## Lowest dependencies
