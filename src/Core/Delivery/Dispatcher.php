@@ -13,6 +13,7 @@ use KaririCode\Webhook\Exception\DeliveryTimeoutException;
 use KaririCode\Webhook\Exception\EndpointGoneException;
 use KaririCode\Webhook\Exception\EndpointThrottledException;
 use KaririCode\Webhook\Exception\HttpProtocolException;
+use KaririCode\Webhook\Exception\InvalidAttemptException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use KaririCode\Webhook\Signer;
 use KaririCode\Webhook\SystemClock;
@@ -76,7 +77,7 @@ final readonly class Dispatcher
     public function deliver(WebhookMessage $message, Endpoint $endpoint, int $attempt = 1): DeliveryResult
     {
         if ($attempt < 1 || $attempt > $this->schedule->attempts) {
-            throw WebhookConfigurationException::invalidAttempt($this->schedule->attempts);
+            throw InvalidAttemptException::beyond($this->schedule->attempts);
         }
 
         $now = $this->clock->now();

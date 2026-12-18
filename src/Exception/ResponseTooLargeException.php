@@ -1,0 +1,52 @@
+<?php
+
+declare(strict_types=1);
+
+namespace KaririCode\Webhook\Exception;
+
+use KaririCode\Exception\ProtocolException;
+
+/**
+ * A response head larger than the client reads.
+ *
+ * One final class per failure (KaririCode Specification 4.8.1 §8.4,
+ * ADR-008): family Protocol, code 4167 (WebhookCode::ResponseTooLarge). Its
+ * private constructor fixes the code; each named constructor states one
+ * rule. It implements HttpProtocolException, so a catch of that name takes
+ * it with the other failures of its block.
+ *
+ * Preconditions: built only by its named constructors; a message names
+ * the rule, never a URL, a secret, an id or a received value
+ * (E-047).
+ *
+ * Thread-safety: an exception belongs to the call that threw it.
+ *
+ * Side effects: none.
+ *
+ * Example: a response head of 64 KiB throws beyond(16384).
+ *
+ * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
+ * E-074; ADR-007, ADR-008.
+ *
+ * @see https://www.rfc-editor.org/rfc/rfc9112#section-2.3
+ *
+ * @api
+ */
+final class ResponseTooLargeException extends ProtocolException implements HttpProtocolException
+{
+    /** The most bytes of a response head the client reads. */
+    public private(set) int $limit = 0;
+
+    private function __construct(string $message, ?\Throwable $previous = null)
+    {
+        parent::__construct(errorCode: WebhookCode::ResponseTooLarge, message: $message, previous: $previous);
+    }
+
+    public static function beyond(int $limit): self
+    {
+        $failure = new self("The response head exceeds {$limit} bytes.");
+        $failure->limit = $limit;
+
+        return $failure;
+    }
+}

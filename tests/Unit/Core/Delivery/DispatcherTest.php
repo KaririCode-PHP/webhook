@@ -13,13 +13,14 @@ use KaririCode\Webhook\Core\Delivery\Outcome;
 use KaririCode\Webhook\Core\Delivery\RetrySchedule;
 use KaririCode\Webhook\Core\Delivery\WebhookResponse;
 use KaririCode\Webhook\Exception\AddressRejectedException;
-use KaririCode\Webhook\Exception\ConnectionFailedException;
+use KaririCode\Webhook\Exception\ConnectFailedException;
+use KaririCode\Webhook\Exception\ConnectionLostException;
 use KaririCode\Webhook\Exception\DeliveryFailedException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
 use KaririCode\Webhook\Exception\EndpointGoneException;
 use KaririCode\Webhook\Exception\EndpointThrottledException;
-use KaririCode\Webhook\Exception\HttpProtocolException;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\InvalidAttemptException;
+use KaririCode\Webhook\Exception\MalformedResponseException;
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\Tests\Support\FixedClock;
 use KaririCode\Webhook\Tests\Support\ScriptedSender;
@@ -174,10 +175,10 @@ final class DispatcherTest extends TestCase
     /** @return iterable<string, array{Throwable}> */
     public static function noAnswer(): iterable
     {
-        yield 'a lost connection' => [ConnectionFailedException::connectionLost()];
-        yield 'a refused connection' => [ConnectionFailedException::connectFailed(111)];
+        yield 'a lost connection' => [ConnectionLostException::beforeResponse()];
+        yield 'a refused connection' => [ConnectFailedException::withError(111)];
         yield 'a timeout' => [DeliveryTimeoutException::after(15.0)];
-        yield 'a response that is not HTTP' => [HttpProtocolException::malformed('status line')];
+        yield 'a response that is not HTTP' => [MalformedResponseException::statusLine()];
     }
 
     #[Test]
@@ -224,7 +225,7 @@ final class DispatcherTest extends TestCase
     #[DataProvider('attemptsOutOfTheSchedule')]
     public function theAttemptIsOneTheScheduleHas(int $attempt): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidAttempt(10));
+        $this->expectExceptionObject(InvalidAttemptException::beyond(10));
 
         self::deliver(new WebhookResponse(200), $attempt);
     }

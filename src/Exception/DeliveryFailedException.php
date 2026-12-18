@@ -35,13 +35,13 @@ use KaririCode\Exception\RuntimeException;
  */
 final class DeliveryFailedException extends RuntimeException implements WebhookException
 {
-    private function __construct(WebhookCode $code, string $message, public readonly int $status)
+    private function __construct(string $message, public readonly int $status)
     {
-        parent::__construct(errorCode: $code, message: $message);
+        parent::__construct(errorCode: WebhookCode::UnsuccessfulStatus, message: $message);
     }
 
     public static function status(int $status): self
     {
-        return new self(code: WebhookCode::UnsuccessfulStatus, message: "The endpoint answered HTTP {$status}.", status: $status);
+        return new self(message: "The endpoint answered HTTP {$status}.", status: $status);
     }
 }

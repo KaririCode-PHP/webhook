@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Core\Network;
 
+use KaririCode\Webhook\Exception\InvalidRangeException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 
 /**
@@ -99,6 +100,6 @@ final readonly class AddressPolicy
     /** @throws WebhookConfigurationException */
     private static function range(string $range): AddressRange
     {
-        return AddressRange::parse($range) ?? throw WebhookConfigurationException::invalidRange();
+        return AddressRange::parse($range) ?? throw InvalidRangeException::malformed();
     }
 }

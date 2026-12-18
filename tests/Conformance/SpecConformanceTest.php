@@ -69,7 +69,7 @@ final class SpecConformanceTest extends TestCase
         }
 
         self::assertSame([], $found);
-        self::assertCount(34, self::types(), 'src/ holds the 34 types of SPEC-001 §2');
+        self::assertCount(61, self::types(), 'src/ holds the 61 types of SPEC-001 §2');
     }
 
     #[Test]
@@ -263,15 +263,37 @@ final class SpecConformanceTest extends TestCase
 
         self::assertSame([
             'AddressRejectedException',
-            'ConnectionFailedException',
+            'ConnectFailedException',
+            'ConnectionLostException',
             'DeliveryFailedException',
             'DeliveryTimeoutException',
             'EndpointGoneException',
             'EndpointThrottledException',
-            'HttpProtocolException',
-            'InvalidMessageException',
-            'VerificationFailedException',
-            'WebhookConfigurationException',
+            'InvalidAttemptException',
+            'InvalidCaFileException',
+            'InvalidDataException',
+            'InvalidHeaderException',
+            'InvalidIdException',
+            'InvalidPayloadException',
+            'InvalidRangeException',
+            'InvalidScheduleException',
+            'InvalidSecretException',
+            'InvalidTimeoutException',
+            'InvalidToleranceException',
+            'InvalidTypeException',
+            'InvalidUrlException',
+            'MalformedHeaderException',
+            'MalformedResponseException',
+            'MissingHeaderException',
+            'NoSecretException',
+            'NoSupportedSignatureException',
+            'PayloadTooLargeException',
+            'ResponseTooLargeException',
+            'SignatureMismatchException',
+            'TimestampTooNewException',
+            'TimestampTooOldException',
+            'TlsFailedException',
+            'UnresolvedHostException',
         ], $exceptions);
     }
 
@@ -373,7 +395,7 @@ final class SpecConformanceTest extends TestCase
     public function adrsFollowTheCanonicalSections(): void
     {
         $adrs = glob(self::ROOT . '/docs/adr/ADR-[0-9][0-9][0-9]-*.md') ?: [];
-        self::assertCount(7, $adrs);
+        self::assertCount(8, $adrs);
 
         foreach ($adrs as $adr) {
             preg_match_all('/^## (.+)$/m', (string) file_get_contents($adr), $sections);
@@ -397,7 +419,7 @@ final class SpecConformanceTest extends TestCase
         self::assertArrayNotHasKey('require-dev', $composer, 'the toolchain comes from devkit.php');
         self::assertSame(['version' => '1.3', 'level' => 1], $composer['extra']['kariricode']['arfa'], '§29.3 G4');
         self::assertSame(['version' => '5.0', 'level' => 1], $composer['extra']['kariricode']['asvs'], '§29.3 G4');
-        self::assertSame('4.6.0', $composer['extra']['kariricode']['spec'], 'E-044');
+        self::assertSame('4.8.1', $composer['extra']['kariricode']['spec'], 'E-044');
     }
 
     #[Test]

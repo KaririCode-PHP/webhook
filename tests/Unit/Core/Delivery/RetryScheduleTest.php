@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 
 use KaririCode\Webhook\Core\Delivery\RetrySchedule;
-use KaririCode\Webhook\Exception\WebhookConfigurationException;
+use KaririCode\Webhook\Exception\InvalidScheduleException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -105,11 +105,11 @@ final class RetryScheduleTest extends TestCase
         self::assertSame(600, new RetrySchedule([600, 60])->longest());
     }
 
-    /** @return iterable<string, array{list<int>, int, string}> */
+    /** @return iterable<string, array{list<int>, int, InvalidScheduleException}> */
     public static function invalid(): iterable
     {
-        $delay = 'each delay must be 1 to 604800 seconds';
-        $jitter = 'the jitter must be 0 to 50 percent';
+        $delay = InvalidScheduleException::delayOutOfRange(604800);
+        $jitter = InvalidScheduleException::jitterOutOfRange(50);
 
         yield 'a delay of 0' => [[5, 0], 20, $delay];
         yield 'a negative delay' => [[-5], 20, $delay];
@@ -121,9 +121,9 @@ final class RetryScheduleTest extends TestCase
     /** @param list<int> $delays */
     #[Test]
     #[DataProvider('invalid')]
-    public function delaysAndJitterAreBounded(array $delays, int $jitterPercent, string $rule): void
+    public function delaysAndJitterAreBounded(array $delays, int $jitterPercent, InvalidScheduleException $expected): void
     {
-        $this->expectExceptionObject(WebhookConfigurationException::invalidSchedule($rule));
+        $this->expectExceptionObject($expected);
 
         new RetrySchedule($delays, $jitterPercent);
     }

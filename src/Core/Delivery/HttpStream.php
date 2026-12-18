@@ -5,8 +5,12 @@ declare(strict_types=1);
 namespace KaririCode\Webhook\Core\Delivery;
 
 use KaririCode\Webhook\Exception\ConnectionFailedException;
+use KaririCode\Webhook\Exception\ConnectionLostException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
 use KaririCode\Webhook\Exception\HttpProtocolException;
+use KaririCode\Webhook\Exception\MalformedResponseException;
+use KaririCode\Webhook\Exception\ResponseTooLargeException;
+use KaririCode\Webhook\Exception\TlsFailedException;
 
 /**
  * One HTTP/1.1 exchange on a connected stream, inside the attempt's
@@ -77,7 +81,7 @@ final readonly class HttpStream
             }
 
             if ($done === false) {
-                throw ConnectionFailedException::tlsFailed();
+                throw TlsFailedException::handshake();
             }
 
             $this->await();
@@ -125,7 +129,7 @@ final readonly class HttpStream
 
             if ($end === false) {
                 if ($read >= self::MAX_HEAD) {
-                    throw HttpProtocolException::tooLarge(self::MAX_HEAD);
+                    throw ResponseTooLargeException::beyond(self::MAX_HEAD);
                 }
 
                 $chunk = $this->read(self::MAX_HEAD - $read);
@@ -161,14 +165,14 @@ final readonly class HttpStream
         $lines = explode("\r\n", $head);
 
         if (preg_match(self::STATUS_LINE, $lines[0], $match) !== 1 || $match['status'] === '101') {
-            throw HttpProtocolException::malformed('status line');
+            throw MalformedResponseException::statusLine();
         }
 
         $retryAfter = null;
 
         foreach (array_slice($lines, 1) as $line) {
             if (preg_match(self::HEADER_LINE, $line, $field) !== 1) {
-                throw HttpProtocolException::malformed('header line');
+                throw MalformedResponseException::headerLine();
             }
 
             if ($retryAfter === null && strtolower($field['name']) === 'retry-after') {
@@ -249,6 +253,6 @@ final readonly class HttpStream
     {
         return stream_get_meta_data($this->stream)['timed_out'] || $this->deadline->expired()
             ? DeliveryTimeoutException::after($this->timeout)
-            : ConnectionFailedException::connectionLost();
+            : ConnectionLostException::beforeResponse();
     }
 }

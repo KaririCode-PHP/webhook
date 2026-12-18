@@ -37,13 +37,13 @@ use KaririCode\Exception\ResourceExhaustedException;
  */
 final class EndpointThrottledException extends ResourceExhaustedException implements WebhookException
 {
-    private function __construct(WebhookCode $code, string $message, public readonly int $status)
+    private function __construct(string $message, public readonly int $status)
     {
-        parent::__construct(errorCode: $code, message: $message);
+        parent::__construct(errorCode: WebhookCode::Throttled, message: $message);
     }
 
     public static function status(int $status): self
     {
-        return new self(code: WebhookCode::Throttled, message: "The endpoint answered HTTP {$status} and asks the sender to slow down.", status: $status);
+        return new self(message: "The endpoint answered HTTP {$status} and asks the sender to slow down.", status: $status);
     }
 }

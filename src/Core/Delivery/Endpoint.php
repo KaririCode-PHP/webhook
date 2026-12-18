@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Core\Delivery;
 
+use KaririCode\Webhook\Exception\NoSecretException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use KaririCode\Webhook\Secret;
 
@@ -41,7 +42,7 @@ final readonly class Endpoint
         $secrets = array_values($secrets);
 
         if ($secrets === []) {
-            throw WebhookConfigurationException::noSecret();
+            throw NoSecretException::given();
         }
 
         $this->secrets = $secrets;

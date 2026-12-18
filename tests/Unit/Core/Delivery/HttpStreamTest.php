@@ -7,9 +7,10 @@ namespace KaririCode\Webhook\Tests\Unit\Core\Delivery;
 use KaririCode\Webhook\Core\Delivery\Deadline;
 use KaririCode\Webhook\Core\Delivery\HttpStream;
 use KaririCode\Webhook\Core\Delivery\WebhookResponse;
-use KaririCode\Webhook\Exception\ConnectionFailedException;
+use KaririCode\Webhook\Exception\ConnectionLostException;
 use KaririCode\Webhook\Exception\DeliveryTimeoutException;
-use KaririCode\Webhook\Exception\HttpProtocolException;
+use KaririCode\Webhook\Exception\MalformedResponseException;
+use KaririCode\Webhook\Exception\ResponseTooLargeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\Test;
@@ -77,31 +78,31 @@ final class HttpStreamTest extends TestCase
         self::assertEquals($expected, $this->answer($answer));
     }
 
-    /** @return iterable<string, array{string, string}> */
+    /** @return iterable<string, array{string, MalformedResponseException}> */
     public static function malformed(): iterable
     {
-        yield 'not HTTP' => ["hello\r\n\r\n", 'status line'];
-        yield 'HTTP/2' => ["HTTP/2 200\r\n\r\n", 'status line'];
-        yield 'lowercase' => ["http/1.1 200 OK\r\n\r\n", 'status line'];
-        yield 'a two-digit status' => ["HTTP/1.1 20 OK\r\n\r\n", 'status line'];
-        yield 'status 600' => ["HTTP/1.1 600 X\r\n\r\n", 'status line'];
-        yield 'status 099' => ["HTTP/1.1 099 X\r\n\r\n", 'status line'];
-        yield 'no space before the reason' => ["HTTP/1.1 200OK\r\n\r\n", 'status line'];
-        yield 'a control character in the reason' => ["HTTP/1.1 200 O\x01K\r\n\r\n", 'status line'];
-        yield 'switching protocols, never asked for' => ["HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n\r\n", 'status line'];
-        yield 'a header without a colon' => ["HTTP/1.1 200 OK\r\nX-Bad header\r\n\r\n", 'header line'];
-        yield 'an obsolete line folding' => ["HTTP/1.1 200 OK\r\nX-A: 1\r\n folded\r\n\r\n", 'header line'];
-        yield 'a space before the colon' => ["HTTP/1.1 200 OK\r\nX-A : 1\r\n\r\n", 'header line'];
-        yield 'an empty name' => ["HTTP/1.1 200 OK\r\n: 1\r\n\r\n", 'header line'];
-        yield 'a control character in a value' => ["HTTP/1.1 200 OK\r\nX-A: 1\x00\r\n\r\n", 'header line'];
-        yield 'a bare line feed' => ["HTTP/1.1 200 OK\nX-A: 1\r\n\r\n", 'status line'];
+        yield 'not HTTP' => ["hello\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'HTTP/2' => ["HTTP/2 200\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'lowercase' => ["http/1.1 200 OK\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'a two-digit status' => ["HTTP/1.1 20 OK\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'status 600' => ["HTTP/1.1 600 X\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'status 099' => ["HTTP/1.1 099 X\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'no space before the reason' => ["HTTP/1.1 200OK\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'a control character in the reason' => ["HTTP/1.1 200 O\x01K\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'switching protocols, never asked for' => ["HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\n\r\n", MalformedResponseException::statusLine()];
+        yield 'a header without a colon' => ["HTTP/1.1 200 OK\r\nX-Bad header\r\n\r\n", MalformedResponseException::headerLine()];
+        yield 'an obsolete line folding' => ["HTTP/1.1 200 OK\r\nX-A: 1\r\n folded\r\n\r\n", MalformedResponseException::headerLine()];
+        yield 'a space before the colon' => ["HTTP/1.1 200 OK\r\nX-A : 1\r\n\r\n", MalformedResponseException::headerLine()];
+        yield 'an empty name' => ["HTTP/1.1 200 OK\r\n: 1\r\n\r\n", MalformedResponseException::headerLine()];
+        yield 'a control character in a value' => ["HTTP/1.1 200 OK\r\nX-A: 1\x00\r\n\r\n", MalformedResponseException::headerLine()];
+        yield 'a bare line feed' => ["HTTP/1.1 200 OK\nX-A: 1\r\n\r\n", MalformedResponseException::statusLine()];
     }
 
     #[Test]
     #[DataProvider('malformed')]
-    public function refusesAHeadThatIsNotHttp(string $answer, string $part): void
+    public function refusesAHeadThatIsNotHttp(string $answer, MalformedResponseException $expected): void
     {
-        $this->expectExceptionObject(HttpProtocolException::malformed($part));
+        $this->expectExceptionObject($expected);
 
         $this->answer($answer);
     }
@@ -115,7 +116,7 @@ final class HttpStreamTest extends TestCase
         self::assertEquals(new WebhookResponse(200), $this->answer($head . str_repeat('a', $padding) . "\r\n\r\n"));
 
         $this->exchange = $this->pair(5.0);
-        $this->expectExceptionObject(HttpProtocolException::tooLarge(HttpStream::MAX_HEAD));
+        $this->expectExceptionObject(ResponseTooLargeException::beyond(HttpStream::MAX_HEAD));
 
         $this->answer($head . str_repeat('a', $padding + 1) . "\r\n\r\n");
     }
@@ -125,7 +126,7 @@ final class HttpStreamTest extends TestCase
     {
         $interim = "HTTP/1.1 103 Early Hints\r\nLink: " . str_repeat('a', 9000) . "\r\n\r\n";
 
-        $this->expectExceptionObject(HttpProtocolException::tooLarge(HttpStream::MAX_HEAD));
+        $this->expectExceptionObject(ResponseTooLargeException::beyond(HttpStream::MAX_HEAD));
 
         $this->answer($interim . $interim . "HTTP/1.1 200 OK\r\n\r\n");
     }
@@ -133,7 +134,7 @@ final class HttpStreamTest extends TestCase
     #[Test]
     public function anEndpointThatHangsUpBeforeTheHeadLosesTheConnection(): void
     {
-        $this->expectExceptionObject(ConnectionFailedException::connectionLost());
+        $this->expectExceptionObject(ConnectionLostException::beforeResponse());
 
         $this->answer("HTTP/1.1 200 OK\r\nX-A: 1\r\n");
     }
@@ -143,7 +144,7 @@ final class HttpStreamTest extends TestCase
     {
         fclose($this->endpoint);
 
-        $this->expectExceptionObject(ConnectionFailedException::connectionLost());
+        $this->expectExceptionObject(ConnectionLostException::beforeResponse());
 
         $this->exchange->write('POST / HTTP/1.1');
     }

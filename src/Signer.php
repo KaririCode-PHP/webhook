@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Webhook;
 
 use DateTimeImmutable;
+use KaririCode\Webhook\Exception\NoSecretException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 
 /**
@@ -44,7 +45,7 @@ final readonly class Signer
     public function headers(WebhookMessage $message, DateTimeImmutable $at, Secret ...$secrets): array
     {
         if ($secrets === []) {
-            throw WebhookConfigurationException::noSecret();
+            throw NoSecretException::given();
         }
 
         $timestamp = (string) $at->getTimestamp();

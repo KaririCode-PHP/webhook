@@ -33,13 +33,13 @@ use KaririCode\Exception\NotFoundException;
  */
 final class EndpointGoneException extends NotFoundException implements WebhookException
 {
-    private function __construct(WebhookCode $code, string $message)
+    private function __construct(string $message)
     {
-        parent::__construct(errorCode: $code, message: $message);
+        parent::__construct(errorCode: WebhookCode::EndpointGone, message: $message);
     }
 
     public static function gone(): self
     {
-        return new self(WebhookCode::EndpointGone, 'The endpoint answered HTTP 410 Gone: disable it and stop sending.');
+        return new self('The endpoint answered HTTP 410 Gone: disable it and stop sending.');
     }
 }

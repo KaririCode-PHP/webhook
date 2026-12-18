@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Standard Webhooks signing and verification, and an HTTPS sender that refuses internal addresses and retries.
 
@@ -330,11 +331,11 @@ var_dump($internal->permits('10.20.4.2'));        // bool(true)
 | `src` | 6 | `WebhookMessage`, `Secret`, `Signer`, `Verifier`, `VerifiedWebhook`, and the internal `SystemClock` |
 | `src/Core/Delivery` | 12 | `Dispatcher`, `DeliveryResult`, `Outcome`, `RetrySchedule`, `Endpoint`, `EndpointUrl`, `Sender`, `StreamSender`, `WebhookRequest`, `WebhookResponse`, and the internal `HttpStream`, `Deadline` |
 | `src/Core/Network` | 4 | `AddressPolicy`, `Resolver`, `SystemResolver`, and the internal `AddressRange` |
-| `src/Exception` | 12 | `WebhookCode`, `WebhookException` and ten exceptions |
+| `src/Exception` | 39 | `WebhookCode`, `WebhookException`, the five interfaces of the blocks and 32 exceptions |
 | `tests` | 24 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V460](docs/quality/QD-V460-COMPLIANCE.md). Working on the
+results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -362,41 +363,48 @@ Codes come from block 4100–4199, which CODE-BLOCKS.md of
 WH. `$e->errorCode` is the `WebhookCode` case and `getCode()` its integer;
 messages start with `[WH_41xx]` and name the rule, the setting or the
 header at fault, never a URL, a host, an address, a secret or a received
-value (Specification E-047). Every exception implements `WebhookException`
-and extends the kariricode/exception base of its family
-([ADR-007](docs/adr/ADR-007-exceptions-and-the-wh-code-block.md)).
+value (Specification E-047). Every failure is one final class, whose
+private constructor fixes its code, on the kariricode/exception base of its
+family; each named constructor states one rule, and what varies is typed
+data on the failure (`$header`, `$limit`, `$maximum`, `$tolerance`,
+`$error`, `$status`, …). Every exception implements `WebhookException`;
+`InvalidMessageException`, `WebhookConfigurationException`,
+`VerificationFailedException`, `ConnectionFailedException` and
+`HttpProtocolException` take the failures of their block
+([ADR-007](docs/adr/ADR-007-exceptions-and-the-wh-code-block.md),
+[ADR-008](docs/adr/ADR-008-one-class-per-failure.md)).
 
-| Code | `WebhookCode` case | Exception (family) | Factory | Meaning |
+| Code | `WebhookCode` case | Exception (family) | Named constructors | Meaning |
 |---|---|---|---|---|
-| WH-4100 | `InvalidId` | `InvalidMessageException` (Validation) | `invalidId` | an id outside 1–256 printable ASCII characters, or with a space or a dot |
-| WH-4101 | `InvalidType` | `InvalidMessageException` (Validation) | `invalidType` | a type that is not dot-separated segments of letters, digits, `_` and `-`, up to 128 characters |
-| WH-4102 | `InvalidData` | `InvalidMessageException` (Validation) | `invalidData` | data that is a list, or that JSON cannot encode |
-| WH-4103 | `PayloadTooLarge` | `InvalidMessageException` (Validation) | `payloadTooLarge` | a payload over 1 MiB |
-| WH-4104 | `InvalidPayload` | `InvalidMessageException` (Validation) | `invalidPayload` | a payload read back that is not a Standard Webhooks message |
-| WH-4105 | `InvalidHeader` | `InvalidMessageException` (Validation) | `invalidHeader` | a request header that could split the request, or one the sender writes |
-| WH-4120 | `InvalidSecret` | `WebhookConfigurationException` (Configuration) | `invalidSecret` | a secret that is not base64 of 24 to 64 bytes |
-| WH-4121 | `NoSecret` | `WebhookConfigurationException` (Configuration) | `noSecret` | an endpoint, a signer or a verifier without a secret |
-| WH-4122 | `InvalidUrl` | `WebhookConfigurationException` (Configuration) | `invalidUrl` | an endpoint URL that is not a strict `https://` URL |
-| WH-4123 | `InvalidRange` | `WebhookConfigurationException` (Configuration) | `invalidRange` | an allowed range that is not an address with an optional prefix |
-| WH-4124 | `InvalidTimeout` | `WebhookConfigurationException` (Configuration) | `invalidTimeout` | a timeout of 0 or less, or over 30 seconds |
-| WH-4125 | `InvalidTolerance` | `WebhookConfigurationException` (Configuration) | `invalidTolerance` | a tolerance outside 1–3600 seconds |
-| WH-4126 | `InvalidSchedule` | `WebhookConfigurationException` (Configuration) | `invalidSchedule` | a delay outside 1 second to 7 days, or a jitter outside 0–0.5 |
-| WH-4127 | `InvalidAttempt` | `WebhookConfigurationException` (Configuration) | `invalidAttempt` | an attempt the schedule does not have |
-| WH-4128 | `InvalidCaFile` | `WebhookConfigurationException` (Configuration) | `invalidCaFile` | a CA file that is not a readable file |
-| WH-4140 | `MissingHeader` | `VerificationFailedException` (Unauthenticated) | `missingHeader` | a webhook header missing |
-| WH-4141 | `MalformedHeader` | `VerificationFailedException` (Unauthenticated) | `malformedHeader` | an id or a timestamp of the wrong form, or a header over 8 KiB |
-| WH-4142 | `TimestampTooOld` | `VerificationFailedException` (Unauthenticated) | `timestampTooOld` | a timestamp before the tolerance |
-| WH-4143 | `TimestampTooNew` | `VerificationFailedException` (Unauthenticated) | `timestampTooNew` | a timestamp after the tolerance |
-| WH-4144 | `NoSupportedSignature` | `VerificationFailedException` (Unauthenticated) | `noSupportedSignature` | a signature header without a v1 signature |
-| WH-4145 | `SignatureMismatch` | `VerificationFailedException` (Unauthenticated) | `signatureMismatch` | no v1 signature that matches a secret |
+| WH-4100 | `InvalidId` | `InvalidIdException` (Validation) | `malformed` | an id outside 1–256 printable ASCII characters, or with a space or a dot |
+| WH-4101 | `InvalidType` | `InvalidTypeException` (Validation) | `malformed` | a type that is not dot-separated segments of letters, digits, `_` and `-`, up to 128 characters |
+| WH-4102 | `InvalidData` | `InvalidDataException` (Validation) | `notAnObject`, `notEncodable` | data that is a list, or that JSON cannot encode |
+| WH-4103 | `PayloadTooLarge` | `PayloadTooLargeException` (Validation) | `beyond` | a payload over 1 MiB |
+| WH-4104 | `InvalidPayload` | `InvalidPayloadException` (Validation) | `notJson`, `notAnObject`, `typeNotAString`, `dataNotAnObject`, `timestampMalformed`, `timestampNotADate` | a payload read back that is not a Standard Webhooks message |
+| WH-4105 | `InvalidHeader` | `InvalidHeaderException` (Validation) | `named` | a request header that could split the request, or one the sender writes |
+| WH-4120 | `InvalidSecret` | `InvalidSecretException` (Configuration) | `outOfRange` | a secret that is not base64 of 24 to 64 bytes |
+| WH-4121 | `NoSecret` | `NoSecretException` (Configuration) | `given` | an endpoint, a signer or a verifier without a secret |
+| WH-4122 | `InvalidUrl` | `InvalidUrlException` (Configuration) | `tooLong`, `notHttps`, `holdsCredentials`, `malformedPathOrQuery`, `malformedHost`, `portOutOfRange` | an endpoint URL that is not a strict `https://` URL |
+| WH-4123 | `InvalidRange` | `InvalidRangeException` (Configuration) | `malformed` | an allowed range that is not an address with an optional prefix |
+| WH-4124 | `InvalidTimeout` | `InvalidTimeoutException` (Configuration) | `outOfRange` | a timeout of 0 or less, or over 30 seconds |
+| WH-4125 | `InvalidTolerance` | `InvalidToleranceException` (Configuration) | `outOfRange` | a tolerance outside 1–3600 seconds |
+| WH-4126 | `InvalidSchedule` | `InvalidScheduleException` (Configuration) | `delayOutOfRange`, `jitterOutOfRange` | a delay outside 1 second to 7 days, or a jitter outside 0–0.5 |
+| WH-4127 | `InvalidAttempt` | `InvalidAttemptException` (Configuration) | `beyond` | an attempt the schedule does not have |
+| WH-4128 | `InvalidCaFile` | `InvalidCaFileException` (Configuration) | `unreadable` | a CA file that is not a readable file |
+| WH-4140 | `MissingHeader` | `MissingHeaderException` (Unauthenticated) | `named` | a webhook header missing |
+| WH-4141 | `MalformedHeader` | `MalformedHeaderException` (Unauthenticated) | `named` | an id or a timestamp of the wrong form, or a header over 8 KiB |
+| WH-4142 | `TimestampTooOld` | `TimestampTooOldException` (Unauthenticated) | `beyond` | a timestamp before the tolerance |
+| WH-4143 | `TimestampTooNew` | `TimestampTooNewException` (Unauthenticated) | `beyond` | a timestamp after the tolerance |
+| WH-4144 | `NoSupportedSignature` | `NoSupportedSignatureException` (Unauthenticated) | `inHeader` | a signature header without a v1 signature |
+| WH-4145 | `SignatureMismatch` | `SignatureMismatchException` (Unauthenticated) | `noSecretMatches` | no v1 signature that matches a secret |
 | WH-4160 | `AddressRejected` | `AddressRejectedException` (PermissionDenied) | `notPermitted` | an address the policy refuses |
-| WH-4161 | `Unresolved` | `ConnectionFailedException` (Runtime) | `unresolved` | a host without addresses |
-| WH-4162 | `ConnectFailed` | `ConnectionFailedException` (Runtime) | `connectFailed` | no connection to any address |
-| WH-4163 | `TlsFailed` | `ConnectionFailedException` (Runtime) | `tlsFailed` | a handshake that failed, or a certificate that does not check out |
-| WH-4164 | `ConnectionLost` | `ConnectionFailedException` (Runtime) | `connectionLost` | the connection closed before the response head |
+| WH-4161 | `Unresolved` | `UnresolvedHostException` (Runtime) | `noAddress` | a host without addresses |
+| WH-4162 | `ConnectFailed` | `ConnectFailedException` (Runtime) | `withError` | no connection to any address |
+| WH-4163 | `TlsFailed` | `TlsFailedException` (Runtime) | `handshake` | a handshake that failed, or a certificate that does not check out |
+| WH-4164 | `ConnectionLost` | `ConnectionLostException` (Runtime) | `beforeResponse` | the connection closed before the response head |
 | WH-4165 | `TimedOut` | `DeliveryTimeoutException` (DeadlineExceeded) | `after` | the deadline of the attempt passed |
-| WH-4166 | `MalformedResponse` | `HttpProtocolException` (Protocol) | `malformed` | a status line or a header line that is not HTTP/1.1 |
-| WH-4167 | `ResponseTooLarge` | `HttpProtocolException` (Protocol) | `tooLarge` | response heads over 16 KiB |
+| WH-4166 | `MalformedResponse` | `MalformedResponseException` (Protocol) | `statusLine`, `statusCode`, `headerLine` | a status line or a header line that is not HTTP/1.1 |
+| WH-4167 | `ResponseTooLarge` | `ResponseTooLargeException` (Protocol) | `beyond` | response heads over 16 KiB |
 | WH-4180 | `UnsuccessfulStatus` | `DeliveryFailedException` (Runtime) | `status` | a status outside 2xx that asks for nothing more |
 | WH-4181 | `Throttled` | `EndpointThrottledException` (ResourceExhausted) | `status` | 429, 502 or 504 |
 | WH-4182 | `EndpointGone` | `EndpointGoneException` (NotFound) | `gone` | 410 Gone |
@@ -416,14 +424,14 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
 ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record,
 measured on the CI run of the revision, is
-[QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md).
+[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | WH 4100–4199 |
@@ -434,7 +442,7 @@ follows the [Standard Webhooks specification](https://github.com/standard-webhoo
 
 ## Compatibility
 
-The 30 public types tagged `@api` are covered: within 2.x, a release does
+The 57 public types tagged `@api` are covered: within 3.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
 breaks a caller (KaririCode Specification 4.6 §32.3). The 4 types tagged
@@ -450,7 +458,7 @@ not part of it
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; nothing is in
-`require-dev`. Install kcode 1.8.0 once, on PHP 8.4, then:
+`require-dev`. Install kcode 1.9.0 once, on PHP 8.4, then:
 
 ```bash
 composer install    # the runtime dependencies, from composer.lock
@@ -486,6 +494,8 @@ documentation, its links and their anchors.
 
 - [SPEC-001: kariricode/webhook 2.0.0](docs/spec/SPEC-001-webhook.md)
 - [Architecture decision records](docs/adr) (7)
+- [QD-V480-COMPLIANCE: kariricode/webhook](docs/quality/QD-V480-COMPLIANCE.md)
+- [QD-V480-COMPLIANCE: kariricode/webhook](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/webhook](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Webhook — Documentation](docs/README.md)
 

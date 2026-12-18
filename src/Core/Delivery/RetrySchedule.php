@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Webhook\Core\Delivery;
 
+use KaririCode\Webhook\Exception\InvalidScheduleException;
 use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use Random\Randomizer;
 
@@ -76,12 +77,12 @@ final readonly class RetrySchedule
 
         foreach ($this->delays as $delay) {
             if ($delay < 1 || $delay > self::MAX_DELAY) {
-                throw WebhookConfigurationException::invalidSchedule('each delay must be 1 to ' . self::MAX_DELAY . ' seconds');
+                throw InvalidScheduleException::delayOutOfRange(self::MAX_DELAY);
             }
         }
 
         if ($jitterPercent < 0 || $jitterPercent > self::MAX_JITTER_PERCENT) {
-            throw WebhookConfigurationException::invalidSchedule('the jitter must be 0 to ' . self::MAX_JITTER_PERCENT . ' percent');
+            throw InvalidScheduleException::jitterOutOfRange(self::MAX_JITTER_PERCENT);
         }
 
         $this->attempts = count($this->delays) + 1;
