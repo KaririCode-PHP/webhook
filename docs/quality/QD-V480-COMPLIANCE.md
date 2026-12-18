@@ -1,11 +1,11 @@
 # QD-V480-COMPLIANCE: kariricode/webhook
 
 Quality record against KaririCode Specification 4.8.1 (§29.4), written from
-measured runs: a local run of the pull request at `5aed7243f2a7e270790da3260483b883232f58c4`
-(2026-12-18), on PHP 8.4.28 with KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
+measured runs: the CI run of `main` at `672769c2284c6fe307c5b6b7e808e1c59df25d85`
+(2026-12-18), [run 50220359161](https://github.com/KaririCode-PHP/webhook/actions/runs/50220359161), on PHP 8.4.29 with
+KaririCode Devkit 1.9.0 (`kcode.phar`, SHA-256
 `a60e91f4e53086d371afae19967cfca9de83092665de304c2cfe7f8d24176d4b`) and the
-tools locked in `devkit.lock`; the CI run of `main` replaces it before
-the release.
+tools locked in `devkit.lock`. The component version is 3.0.0, released from this revision.
 
 **Status: PASS** — every §29.1 check that applies ran and passed.
 
@@ -19,10 +19,10 @@ the release.
 | Static analysis | `composer phpstan` | level max, 0 errors, no baseline | no errors | pass |
 | Type coverage | `composer psalm` | error level 1, 0 errors, no baseline | no errors | pass |
 | Complexity | `composer complexity` | §13 budgets | 166 methods within the §13 budgets of the Specification 4.8.0; 0 accepted breaches | pass |
-| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 61 file(s) in 59 ms, 0 finding(s), 0 accepted by the baseline | pass |
+| Algorithmic cost | `kcode perf:audit` | 0 findings outside the baseline | 61 file(s) in 40 ms, 0 finding(s), 0 accepted by the baseline | pass |
 | Instruction counts | `kcode perf:cachegrind` | the declared benchmarks against their baseline | none declared: the README states no performance number, and the component is not on the request path: a receiver verifies only on its webhook endpoint, and delivery runs in a worker (E-078) | not applicable |
 | Tests | `composer test` | every suite passes; failOn* set | 481 tests, 3438 assertions (unit, integration, conformance) | pass |
-| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 3 escaped | pass |
+| Mutation | `composer mutation` | MSI and covered MSI ≥ 80% | covered-code MSI 99%, mutation code coverage 100%, 7 escaped | pass |
 | Security | `composer security` | no advisory; secret scan clean | no advisory, secret-scan: 0 finding(s) | pass |
 | Specification | `kcode spec:check` | 0 failed | passed (7 passed, 1 warning(s), 0 failed, 0 incomplete) | pass |
 | Examples (§17.3) | `kcode docs:examples:run` | 0 failed | 7 examples: 5 passed, 0 failed, 2 illustrative not run. | pass |
@@ -42,7 +42,7 @@ reach the deadline, which the suites detect.
 
 `composer update --prefer-lowest` resolves kariricode/contract 2.14.1,
 kariricode/exception 2.1.3 and psr/clock 1.0.0; the suites pass on them
-(454 tests). CI repeats this on PHP 8.5.
+(481 tests). CI repeats this on PHP 8.5.
 
 ## Interoperability and the network
 
@@ -63,7 +63,7 @@ guard is tested over 50 addresses of the special-purpose registries.
 ## Reproduction
 
 CI repeats every row above on each push to `main` and on pull requests
-(the local run).
+([run 50220359161](https://github.com/KaririCode-PHP/webhook/actions/runs/50220359161)).
 
 ## Not automated
 
