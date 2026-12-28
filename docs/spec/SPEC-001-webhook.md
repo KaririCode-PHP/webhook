@@ -1,4 +1,4 @@
-# SPEC-001 — kariricode/webhook 2.0.0
+# SPEC-001 — kariricode/webhook 3.x
 
 **Status:** Accepted
 **Date:** 2026-12-16

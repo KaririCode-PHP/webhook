@@ -15,9 +15,13 @@ use KaririCode\Webhook\Exception\HttpProtocolException;
  * an egress proxy. Any answer is returned, whatever its status; only a
  * request that got no answer throws.
  *
- * Preconditions: an implementation never follows redirects, refuses
- * addresses that are not public unless its policy allows them, verifies
- * TLS, and bounds the attempt with a deadline (ADR-004).
+ * Preconditions: Dispatcher checks only the form of the URL. The guard
+ * against internal addresses is in StreamSender, so an implementation gets
+ * a URL whose host nobody resolved or checked, and guards it itself: it
+ * refuses addresses that are not public unless its policy allows them,
+ * connects to the address it checked, never follows redirects, verifies
+ * TLS, and bounds the attempt with a deadline (ADR-004). A proxy that does
+ * the connecting does the same checks.
  *
  * Thread-safety: an implementation states its own.
  *
