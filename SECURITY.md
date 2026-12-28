@@ -27,6 +27,24 @@ Report it privately through GitHub's
 or by e-mail to [security@kariricode.org](mailto:security@kariricode.org). Please do not open a public
 issue.
 
+## Risk-based remediation targets
+
+For supported releases, a confirmed vulnerability in this package, in a runtime
+dependency or in the tools that build a release is corrected within these
+calendar days, counted from the day its severity is confirmed (ASVS 5.0 V15.1.1):
+
+| Priority | Remediation target |
+|---|---|
+| Critical or actively exploited | Immediate triage; within 7 days |
+| High | Within 30 days |
+| Medium | Within 90 days |
+| Low | Within 180 days |
+
+They are targets, not guarantees. Specification §24.6 applies as well: a report is
+acknowledged within 7 days and triaged within 14, in private, and disclosure is
+coordinated. A stricter deadline of another policy comes first. An exception
+records its reason, the mitigation, an owner and an expiry date.
+
 ## Threat model
 
 The package runs on both ends of a webhook: in a sender that posts to URLs
@@ -42,7 +60,7 @@ defends these things:
 | A customer's URL points the sender at its own network: loopback, private ranges, the cloud's metadata service (CWE-918) | `https://` only; every address of the host must be public or in a range the application allows, checked before a connection opens (WH_4122, WH_4160) |
 | A name resolves to a public address when checked and to a private one when used (DNS rebinding) | the host is resolved once, and the connection goes to the address that was checked, with TLS bound to the host name |
 | A public endpoint redirects the sender inward | redirects are never followed; a 3xx is a failed attempt |
-| An address written to slip past a check: `127.1`, `2130706433`, `0x7f.1`, `::ffff:127.0.0.1`, NAT64 of a private address | names that end in a number are refused when the URL is parsed; IPv4-mapped and -compatible addresses are not public; NAT64 addresses are judged by their IPv4 part |
+| An address written to slip past a check: `127.1`, `2130706433`, `0x7f.1`, `::ffff:127.0.0.1`, `::ffff:0:127.0.0.1`, NAT64 of a private address | names that end in a number are refused when the URL is parsed; IPv4-mapped, -compatible and -translated addresses are not public, nor is any IPv6 address outside 2000::/3; NAT64 addresses are judged by their IPv4 part |
 | Someone on the path reads or changes a delivery, or poses as the endpoint (CWE-295, CWE-319) | TLS 1.2 or 1.3, the chain and the host name verified, with no option to turn it off; a private authority goes in `caFile` |
 | A hostile endpoint holds the sender: silence, a slow answer, an endless head (CWE-400) | one deadline bounds the attempt, 15 seconds by default (WH_4165); at most 16 KiB of heads are read, and never the body (WH_4167) |
 | Secrets end up in a log, a dump, a cache or a stack trace (CWE-532) | a `Secret` keeps its bytes in a `SensitiveParameterValue`, refuses serialization, and leaves only through `reveal()`; messages never carry a secret, a URL, a host or an address |
@@ -63,8 +81,8 @@ Out of scope, by design:
 
 ## ASVS 5.0 requirement map
 
-The target is level 1; rows above it are listed because the package exists
-for them. ASVS verifies applications, so each row names what the package
+The package declares level 1; rows above it are listed because the package
+exists for them. ASVS verifies applications, so each row names what the package
 does and what stays with the application. The requirement text is
 summarized here; the authoritative wording is in
 [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0), chapters
@@ -77,7 +95,7 @@ V1, V11, V12 and V13.
 | V11.2.4 cryptographic operations are constant-time, without short-circuit comparisons | 3 | compares signatures with `hash_equals()` | — | `VerifierTest` |
 | V11.4.1 only approved hash functions are used, HMAC included | 1 | HMAC-SHA256 | — | `SecretTest::signsTheReferenceTestVector` |
 | V11.5.1 random values come from a CSPRNG with at least 128 bits of entropy | 2 | `random_bytes()` for secrets (256 bits by default) and message ids (128 bits) | — | `SecretTest::generateDrawsThirtyTwoBytesByDefault`, `WebhookMessageTest::createDrawsARandomIdWhenNoneIsGiven` |
-| V12.1.1 only TLS 1.2 and 1.3 are enabled | 1 | asks for TLS 1.2 or 1.3 on every connection | keep OpenSSL current | `HttpsDeliveryTest::postsTheRequestOverVerifiedTlsAndReadsTheStatus` |
+| V12.1.1 only TLS 1.2 and 1.3 are enabled | 1 | asks for TLS 1.2 or 1.3 on every connection | keep OpenSSL current | `HttpsDeliveryTest::postsTheRequestOverVerifiedTlsAndReadsTheStatus`, `HttpsDeliveryTest::anEndpointWithTls11AndNothingNewerFailsTheHandshake` |
 | V12.3.1 outbound connections use TLS with no fallback to plain text | 2 | `https://` only, with no fallback | — | `EndpointUrlTest`, `HttpsDeliveryTest::anEndpointWithoutTlsFailsTheHandshake` |
 | V12.3.2 TLS clients validate the server's certificate | 2 | verifies the chain and the host name on every connection, with no switch to turn it off | — | `HttpsDeliveryTest::aCertificateTheTrustStoreDoesNotKnowFailsTheHandshake`, `HttpsDeliveryTest::aCertificateForAnotherNameFailsTheHandshake` |
 | V12.3.4 a private certificate is trusted only through its own authority | 2 | trusts a private authority only through `caFile` | pass the authority of the internal endpoints, not a bundle that trusts everything | `HttpsDeliveryTest::postsTheRequestOverVerifiedTlsAndReadsTheStatus` |
@@ -91,10 +109,11 @@ V1, V11, V12 and V13.
   interface; and `ext-openssl`.
 - `composer.lock` is committed. `composer security` validates the manifest,
   audits the runtime lock and the toolchain lock (`.kcode/composer.lock`)
-  for advisories, and scans the tree for secrets.
+  for advisories, scans the tree for secrets and runs the fail-closed tests
+  (alone: `kcode test --group=fail-closed`).
 - `composer sbom` writes a CycloneDX document; CI keeps it as a build
   artifact.
 - CI installs kcode with a verified checksum, pins every action by its full
   commit SHA and runs the dependency review on pull requests.
-- Release tags are created and signed by the maintainer (Specification 4.6
+- Release tags are created and signed by the maintainer (Specification 4.11.0
   §32.2).

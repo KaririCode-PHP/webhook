@@ -19,7 +19,30 @@ namespace KaririCode\Webhook\Core\Network;
  *
  * Example:
  *
- *     new SystemResolver()->resolve('localhost');   // ['127.0.0.1']
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Network\Resolver;
+ * use KaririCode\Webhook\Exception\AddressRejectedException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $resolver = new class implements Resolver {
+ *     public function resolve(string $host): array
+ *     {
+ *         return ['10.0.0.8'];   // whatever the name says, it points inside the network
+ *     }
+ * };
+ * $sender = new StreamSender(resolver: $resolver);
+ * $request = new WebhookRequest(EndpointUrl::parse('https://hooks.example.com/in'), [], '{}');
+ *
+ * try {
+ *     $sender->send($request);
+ * } catch (AddressRejectedException $refused) {
+ *     assert($refused->errorCode === WebhookCode::AddressRejected);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: OWASP SSRF Prevention Cheat Sheet ("connects to the validated
  * IP while preserving the original hostname"); ADR-004.

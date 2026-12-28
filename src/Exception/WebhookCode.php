@@ -34,8 +34,12 @@ use Override;
  *
  * Example:
  *
- *     WebhookCode::SignatureMismatch->value;   // 4145
- *     WebhookCode::prefix();                   // "WH"
+ * ```php
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * assert(WebhookCode::from(4145) === WebhookCode::SignatureMismatch);
+ * assert(WebhookCode::prefix() === 'WH');
+ * ```
  *
  * References: kariricode/exception CODE-BLOCKS.md (4100–4199, WH); ADR-007.
  *

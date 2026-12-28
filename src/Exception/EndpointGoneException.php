@@ -21,8 +21,33 @@ use KaririCode\Exception\NotFoundException;
  *
  * Example:
  *
- *     EndpointGoneException::gone()->getMessage();
- *     // [WH_4182] The endpoint answered HTTP 410 Gone: disable it and stop sending.
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Dispatcher;
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\Outcome;
+ * use KaririCode\Webhook\Core\Delivery\Sender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Delivery\WebhookResponse;
+ * use KaririCode\Webhook\Exception\EndpointGoneException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::generate());
+ * $sender = new class implements Sender {
+ *     public function send(WebhookRequest $request): WebhookResponse
+ *     {
+ *         return new WebhookResponse(410);
+ *     }
+ * };
+ *
+ * $result = new Dispatcher($sender)->deliver($message, $endpoint);
+ *
+ * assert($result->outcome === Outcome::EndpointGone);   // disable the endpoint
+ * assert($result->failure instanceof EndpointGoneException);
+ * ```
  *
  * References: Standard Webhooks, "Delivery success and failure"; RFC 9110
  * §15.5.11; kariricode/exception NotFoundException; ADR-005; ADR-007.

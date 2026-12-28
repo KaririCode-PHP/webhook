@@ -23,9 +23,19 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: a schedule with a delay of 0 seconds throws
- * delayOutOfRange(86400). a schedule with a jitter of 80 percent throws
- * jitterOutOfRange(50).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\RetrySchedule;
+ * use KaririCode\Webhook\Exception\InvalidScheduleException;
+ *
+ * try {
+ *     new RetrySchedule([0]);
+ * } catch (InvalidScheduleException $refused) {
+ *     assert($refused->maximum === 604_800);   // a week, in seconds
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

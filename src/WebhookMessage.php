@@ -37,9 +37,17 @@ use stdClass;
  *
  * Example:
  *
- *     $message = WebhookMessage::create('invoice.paid', ['invoice' => 'inv_1042'], $clock->now());
- *     $message->payload;   // {"type":"invoice.paid","timestamp":"2026-12-16T12:00:00.000000Z","data":{"invoice":"inv_1042"}}
- *     WebhookMessage::fromPayload($message->id, $message->payload)->data;   // ['invoice' => 'inv_1042']
+ * ```php
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $at = new DateTimeImmutable('2026-12-16T12:00:00Z');
+ *
+ * $message = WebhookMessage::create('invoice.paid', ['invoice' => 'inv_1042'], $at, id: 'msg_1');
+ *
+ * assert(str_starts_with($message->payload, '{"type":"invoice.paid",'));
+ * $read = WebhookMessage::fromPayload('msg_1', $message->payload);
+ * assert($read->data === ['invoice' => 'inv_1042']);
+ * ```
  *
  * References: Standard Webhooks, "Payload structure", "Payload size" and
  * "Signature scheme"; RFC 8259; RFC 3339; ADR-002.

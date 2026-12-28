@@ -23,7 +23,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: data of 2 MiB throws beyond(1048576).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\PayloadTooLargeException;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * try {
+ *     WebhookMessage::create('report.ready', ['body' => str_repeat('x', 2 << 20)],
+ *         new DateTimeImmutable());
+ * } catch (PayloadTooLargeException $refused) {
+ *     assert($refused->limit === 1_048_576);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

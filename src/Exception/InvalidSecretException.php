@@ -23,7 +23,19 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `Secret::fromString('whsec_abc')` throws outOfRange(24, 64).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\InvalidSecretException;
+ * use KaririCode\Webhook\Secret;
+ *
+ * try {
+ *     Secret::fromString('whsec_abc');
+ * } catch (InvalidSecretException $refused) {
+ *     assert($refused->minimum === 24 && $refused->maximum === 64);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

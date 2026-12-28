@@ -23,8 +23,27 @@ use KaririCode\Exception\DeadlineExceededException;
  *
  * Example:
  *
- *     // an endpoint that answers after 20 seconds, with the default timeout
- *     // [WH_4165] The endpoint did not answer within 15 seconds.
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Network\AddressPolicy;
+ * use KaririCode\Webhook\Exception\DeliveryTimeoutException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $server = stream_socket_server('tcp://127.0.0.1:0');
+ * $url = EndpointUrl::parse('https://' . stream_socket_get_name($server, false) . '/in');
+ * // the server accepts the connection and never answers the TLS handshake
+ * $sender = new StreamSender(new AddressPolicy('127.0.0.0/8'), timeoutSeconds: 0.02);
+ *
+ * try {
+ *     $sender->send(new WebhookRequest($url, [], '{}'));
+ * } catch (DeliveryTimeoutException $refused) {
+ *     assert($refused->errorCode === WebhookCode::TimedOut);
+ * }
+ * assert(isset($refused));
+ * fclose($server);
+ * ```
  *
  * References: Standard Webhooks, "Request timeouts" and "Delivery success
  * and failure"; kariricode/exception DeadlineExceededException; ADR-004;

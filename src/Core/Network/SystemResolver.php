@@ -21,8 +21,13 @@ use Override;
  *
  * Example:
  *
- *     new SystemResolver()->resolve('localhost');      // ['127.0.0.1']
- *     new SystemResolver()->resolve('host.invalid');   // []
+ * ```php
+ * use KaririCode\Webhook\Core\Network\SystemResolver;
+ *
+ * $addresses = new SystemResolver()->resolve('localhost');
+ *
+ * assert(in_array('127.0.0.1', $addresses, true));
+ * ```
  *
  * References: PHP manual, gethostbynamel() and dns_get_record(); RFC 2606
  * (.invalid); RFC 3596 (AAAA); ADR-004.

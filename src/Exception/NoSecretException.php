@@ -23,7 +23,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new Verifier([])` throws given().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\NoSecretException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\Verifier;
+ *
+ * try {
+ *     new Verifier([]);
+ * } catch (NoSecretException $refused) {
+ *     assert($refused->errorCode === WebhookCode::NoSecret);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

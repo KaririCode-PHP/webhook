@@ -13,11 +13,14 @@ namespace KaririCode\Webhook\Tests\Support;
  * 3xx a Location), interim (103 Early Hints, then 204), slow (answers after
  * two seconds), close (reads the request and hangs up), garbage (answers a
  * line that is not HTTP), huge (a head over 16 KiB), silent (plain TCP that
- * never speaks, so TLS cannot start) and plain (HTTP without TLS).
+ * never speaks, so TLS cannot start), plain (HTTP without TLS) and old-tls
+ * (TLS 1.1 and nothing newer; answers 200 if a client accepts it).
  */
 final class FakeHttpsServer
 {
     private const int CRYPTO = STREAM_CRYPTO_METHOD_TLSv1_2_SERVER | STREAM_CRYPTO_METHOD_TLSv1_3_SERVER;
+
+    private const int OLD_CRYPTO = STREAM_CRYPTO_METHOD_TLSv1_1_SERVER;
 
     /** @param resource $client */
     private function __construct(private readonly mixed $client, private readonly string $mode) {}
@@ -29,7 +32,14 @@ final class FakeHttpsServer
     {
         $mode = $arguments[1] ?? 'status:200';
         $tls = !in_array($mode, ['silent', 'plain'], true);
-        $context = stream_context_create(['ssl' => ['local_cert' => $arguments[3] ?? '', 'local_pk' => $arguments[4] ?? '', 'crypto_method' => self::CRYPTO]]);
+        $options = ['local_cert' => $arguments[3] ?? '', 'local_pk' => $arguments[4] ?? '', 'crypto_method' => self::CRYPTO];
+
+        if ($mode === 'old-tls') {
+            // OpenSSL 3 offers TLS 1.1 only at security level 0.
+            $options = ['ciphers' => 'DEFAULT@SECLEVEL=0', 'crypto_method' => self::OLD_CRYPTO] + $options;
+        }
+
+        $context = stream_context_create(['ssl' => $options]);
         $server = stream_socket_server(($tls ? 'tls' : 'tcp') . '://127.0.0.1:0', $errorCode, $errorText, STREAM_SERVER_BIND | STREAM_SERVER_LISTEN, $context);
 
         if ($server === false) {
@@ -84,6 +94,7 @@ final class FakeHttpsServer
             'close' => null,
             'garbage' => $this->send("hello\r\n\r\n"),
             'huge' => $this->send("HTTP/1.1 200 OK\r\nX-Padding: " . str_repeat('a', 20000) . "\r\n\r\n"),
+            'old-tls' => $this->send(self::status(200)),
             default => $this->send(self::status((int) substr($this->mode, 7))),
         };
 

@@ -13,10 +13,12 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
  * address is permitted when it lies in a range the policy allows, or when
  * it is globally reachable: PHP's FILTER_FLAG_GLOBAL_RANGE (RFC 6890),
  * minus the ranges that flag lets through but that are not public:
- * multicast (224.0.0.0/4, ff00::/8), the retired 6to4 relay (192.88.99.0/24),
- * site-local (fec0::/10), local-use NAT64 (64:ff9b:1::/48), documentation
- * (3fff::/20) and SRv6 (5f00::/16). An address in the NAT64 prefix
- * 64:ff9b::/96 is judged by the IPv4 address it carries.
+ * multicast (224.0.0.0/4), the retired 6to4 relay (192.88.99.0/24),
+ * documentation (3fff::/20) and all IPv6 outside 2000::/3, the block that
+ * global unicast addresses come from. That leaves out multicast, site-local,
+ * local-use NAT64, SRv6, IPv4-translated (::ffff:0:0:0/96) and unallocated
+ * addresses. An address in the NAT64 prefix 64:ff9b::/96 is judged by the
+ * IPv4 address it carries.
  *
  * Preconditions: an allowed range is an address or a CIDR range, such as
  * 10.0.0.0/8 for webhooks on a private network or 127.0.0.1 in tests.
@@ -27,13 +29,20 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
  *
  * Example:
  *
- *     new AddressPolicy()->permits('203.0.114.7');                  // true
- *     new AddressPolicy()->permits('169.254.169.254');              // false: link-local, a cloud metadata service
- *     new AddressPolicy('10.20.0.0/16')->permits('10.20.1.5');      // true
+ * ```php
+ * use KaririCode\Webhook\Core\Network\AddressPolicy;
+ *
+ * $public = new AddressPolicy();
+ *
+ * assert($public->permits('203.0.114.7'));
+ * assert(!$public->permits('169.254.169.254'));   // link-local: a cloud metadata service
+ * assert(new AddressPolicy('10.20.0.0/16')->permits('10.20.1.5'));
+ * ```
  *
  * References: OWASP SSRF Prevention Cheat Sheet; OWASP ASVS 5.0 V1.3.6;
- * RFC 6890 and the IANA special-purpose address registries; RFC 6052
- * (64:ff9b::/96); RFC 8215; RFC 3879; RFC 7526; RFC 9637; RFC 9602; ADR-004.
+ * RFC 6890 and the IANA special-purpose address registries; RFC 3587
+ * (2000::/3); RFC 6052 (64:ff9b::/96); RFC 2765 (IPv4-translated); RFC 7526;
+ * RFC 9637; ADR-004.
  *
  * @see https://www.iana.org/assignments/iana-ipv6-special-registry/
  *
@@ -42,7 +51,7 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
 final readonly class AddressPolicy
 {
     /** Ranges PHP's global-range filter accepts that are not public (ADR-004). */
-    private const array NOT_PUBLIC = ['224.0.0.0/4', '192.88.99.0/24', 'ff00::/8', 'fec0::/10', '64:ff9b:1::/48', '3fff::/20', '5f00::/16'];
+    private const array NOT_PUBLIC = ['224.0.0.0/4', '192.88.99.0/24', '::/3', '4000::/2', '8000::/1', '3fff::/20'];
 
     /** @var array<AddressRange> */
     private array $allowed;

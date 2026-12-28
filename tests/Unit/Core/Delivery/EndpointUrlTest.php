@@ -8,6 +8,7 @@ use KaririCode\Webhook\Core\Delivery\EndpointUrl;
 use KaririCode\Webhook\Exception\InvalidUrlException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -118,6 +119,7 @@ final class EndpointUrlTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalid')]
     public function refusesWhatIsNotAStrictHttpsUrl(string $url, InvalidUrlException $expected): void
     {

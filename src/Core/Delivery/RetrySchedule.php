@@ -12,8 +12,9 @@ use Random\Randomizer;
  * When a failed delivery is tried again: a list of delays, the first after
  * the first attempt, so a schedule of n delays allows n + 1 attempts. The
  * default is the example schedule of Standard Webhooks: immediately, then
- * 5 seconds, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 24 hours after
- * each failure, about three days in all. Each delay moves by up to 20% of
+ * 5 seconds, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 24 hours, each
+ * counted from the start of the attempt before it, about three days in all
+ * (the caller adds the delay). Each delay moves by up to 20% of
  * itself either way, in whole seconds (the jitter), so deliveries that
  * failed together do not return together.
  *
@@ -27,11 +28,15 @@ use Random\Randomizer;
  *
  * Example:
  *
- *     $schedule = new RetrySchedule();
- *     $schedule->attempts;          // 10
- *     $schedule->delayAfter(1);     // 4 to 6 (5 seconds ± 20%)
- *     $schedule->delayAfter(10);    // null: the last attempt
- *     new RetrySchedule([60, 600], jitterPercent: 0)->delayAfter(2);   // 600
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\RetrySchedule;
+ *
+ * $schedule = new RetrySchedule([60, 600], jitterPercent: 0);
+ *
+ * assert($schedule->attempts === 3 && $schedule->longest() === 600);
+ * assert($schedule->delayAfter(2) === 600);
+ * assert($schedule->delayAfter(3) === null);   // that was the last attempt
+ * ```
  *
  * References: Standard Webhooks, "Deliverability and reliability"
  * (exponential backoff with jitter over several days, and its example

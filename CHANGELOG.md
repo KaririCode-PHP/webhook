@@ -4,6 +4,50 @@ All notable changes to this package are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the package
 follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+## [3.1.0] — 2026-12-28
+
+### Security
+
+- `AddressPolicy` refuses every IPv6 address outside 2000::/3, except NAT64 of a
+  public IPv4 address. It permitted IPv4-translated addresses, which reach a
+  private network where a stateless IPv4/IPv6 translator runs, and unallocated
+  ones. A range that you allow stays allowed.
+
+### Changed
+
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
+- Development only: KaririCode DevKit 1.15.0 runs the gates, and its own cognitive
+  complexity check replaces an abandoned external rule. The limits are unchanged.
+- `composer security` also runs the new `fail-closed` test group: forged
+  signatures, internal addresses, hostile URLs and answers, bad certificates and
+  TLS 1.1.
+- `composer.json` declares the error code range, WH 4100–4199.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
+
+### Documentation
+
+- The README opens with what the library is for, its use cases and its feature
+  families (Specification 4.11.0 §17.2, E-101). *Limits* says that the address
+  guard belongs to `StreamSender` and that a message may arrive twice.
+- The docblock of `Sender` says that a sender of your own gets an unchecked URL
+  and must refuse internal addresses itself.
+
+## [3.0.1] — 2026-12-20
+
+### Documentation
+
+- Route private vulnerability reports to security@kariricode.org and clarify the
+  support boundaries in `SECURITY.md`. No runtime changes.
+
 ## [3.0.0] — 2026-12-18
 
 Conformance with KaririCode Specification 4.8.1: one final class per

@@ -25,11 +25,18 @@ namespace KaririCode\Webhook\Exception;
  *
  * Example:
  *
- *     try {
- *         $url = EndpointUrl::parse($input);
- *     } catch (WebhookConfigurationException $e) {
- *         return $form->error($e->errorCode);
- *     }
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\Exception\WebhookConfigurationException;
+ *
+ * try {
+ *     EndpointUrl::parse('ftp://hooks.example.com');
+ * } catch (WebhookConfigurationException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidUrl);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-007, ADR-008.
  *

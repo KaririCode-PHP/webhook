@@ -38,8 +38,23 @@ use Override;
  *
  * Example:
  *
- *     $sender = new StreamSender();                                   // public addresses, 15 seconds
- *     $internal = new StreamSender(new AddressPolicy('10.20.0.0/16'), timeoutSeconds: 30.0);
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Exception\AddressRejectedException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $request = new WebhookRequest(EndpointUrl::parse('https://127.0.0.1/in'), [], '{}');
+ *
+ * try {
+ *     new StreamSender()->send($request);
+ * } catch (AddressRejectedException $refused) {
+ *     // loopback is not public, so no connection was opened
+ *     assert($refused->errorCode === WebhookCode::AddressRejected);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: OWASP SSRF Prevention Cheat Sheet; OWASP ASVS 5.0 V1.3.6,
  * V12.1.1, V12.3.1, V12.3.2 and V12.3.4; Standard Webhooks, "Request

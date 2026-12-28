@@ -23,7 +23,28 @@ use KaririCode\Exception\RuntimeException;
  *
  * Side effects: none.
  *
- * Example: an endpoint that refuses port 443 throws withError(111).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Network\AddressPolicy;
+ * use KaririCode\Webhook\Exception\ConnectFailedException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $server = stream_socket_server('tcp://127.0.0.1:0');
+ * $url = EndpointUrl::parse('https://' . stream_socket_get_name($server, false) . '/in');
+ * fclose($server);   // nothing listens on the port any more
+ * $sender = new StreamSender(new AddressPolicy('127.0.0.0/8'));
+ *
+ * try {
+ *     $sender->send(new WebhookRequest($url, [], '{}'));
+ * } catch (ConnectFailedException $refused) {
+ *     assert($refused->errorCode === WebhookCode::ConnectFailed && $refused->error > 0);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

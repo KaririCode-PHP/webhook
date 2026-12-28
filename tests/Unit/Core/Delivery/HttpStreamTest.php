@@ -13,6 +13,7 @@ use KaririCode\Webhook\Exception\MalformedResponseException;
 use KaririCode\Webhook\Exception\ResponseTooLargeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -99,6 +100,7 @@ final class HttpStreamTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('malformed')]
     public function refusesAHeadThatIsNotHttp(string $answer, MalformedResponseException $expected): void
     {
@@ -122,6 +124,7 @@ final class HttpStreamTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function interimHeadsCountTowardTheLimit(): void
     {
         $interim = "HTTP/1.1 103 Early Hints\r\nLink: " . str_repeat('a', 9000) . "\r\n\r\n";
@@ -150,6 +153,7 @@ final class HttpStreamTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aSilentEndpointRunsOutTheDeadline(): void
     {
         $exchange = $this->pair(0.2);
@@ -166,6 +170,7 @@ final class HttpStreamTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aSlowHeadRunsOutTheDeadlineAcrossReads(): void
     {
         $exchange = $this->pair(0.3);
@@ -177,6 +182,7 @@ final class HttpStreamTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function nothingIsWrittenOnceTheDeadlineHasPassed(): void
     {
         $exchange = $this->pair(0.000001);

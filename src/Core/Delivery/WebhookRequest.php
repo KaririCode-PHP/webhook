@@ -22,8 +22,23 @@ use KaririCode\Webhook\Exception\InvalidMessageException;
  *
  * Example:
  *
- *     $request = new WebhookRequest($endpoint->url, new Signer()->headers($message, $now, ...$endpoint->secrets), $message->payload);
- *     $response = new StreamSender()->send($request);
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::generate());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable(), ...$endpoint->secrets);
+ *
+ * $request = new WebhookRequest($endpoint->url, $headers, $message->payload);
+ *
+ * assert($request->headers['webhook-id'] === $message->id);
+ * ```
  *
  * References: RFC 9110 §5.1 (field names) and §5.5 (field values); RFC
  * 9112 §6 (message body framing); ADR-004.

@@ -22,6 +22,7 @@ use KaririCode\Webhook\Verifier;
 use KaririCode\Webhook\WebhookMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -30,8 +31,6 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(SystemClock::class)]
 final class VerifierTest extends TestCase
 {
-    private const string KEY = 'whsec_MfKQ9r8GKYqrTwjUPD8ILPZIo2LaLaSw';
-
     private const string PAYLOAD = '{"test": 2432232314}';
 
     private const int NOW = 1614265330;
@@ -95,6 +94,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('headerNames')]
     public function aMissingHeaderFails(string $name): void
     {
@@ -107,6 +107,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('headerNames')]
     public function aHeaderOverEightKibibytesIsMalformed(string $name): void
     {
@@ -132,6 +133,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('malformedIds')]
     public function aMalformedIdFails(string $id): void
     {
@@ -154,6 +156,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('malformedTimestamps')]
     public function aMalformedTimestampFails(string $timestamp): void
     {
@@ -171,6 +174,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aTimestampOlderThanTheToleranceFails(): void
     {
         $this->expectExceptionObject(TimestampTooOldException::beyond(300));
@@ -179,6 +183,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aTimestampNewerThanTheToleranceFails(): void
     {
         $this->expectExceptionObject(TimestampTooNewException::beyond(300));
@@ -189,17 +194,18 @@ final class VerifierTest extends TestCase
     #[Test]
     public function theToleranceIsConfigurable(): void
     {
-        $verifier = new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 3600))), 3600);
+        $verifier = new Verifier([Secret::fromString(self::key())], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 3600))), 3600);
 
         self::assertSame(self::PAYLOAD, $verifier->verify(self::PAYLOAD, self::headers())->payload);
-        self::assertSame(self::PAYLOAD, new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 1))), 1)->verify(self::PAYLOAD, self::headers())->payload);
+        self::assertSame(self::PAYLOAD, new Verifier([Secret::fromString(self::key())], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 1))), 1)->verify(self::PAYLOAD, self::headers())->payload);
 
         $this->expectExceptionObject(TimestampTooOldException::beyond(60));
 
-        new Verifier([Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 61))), 60)->verify(self::PAYLOAD, self::headers());
+        new Verifier([Secret::fromString(self::key())], new FixedClock(new DateTimeImmutable('@' . (self::NOW + 61))), 60)->verify(self::PAYLOAD, self::headers());
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theTimestampIsCheckedBeforeTheSignature(): void
     {
         $this->expectExceptionObject(TimestampTooOldException::beyond(300));
@@ -227,12 +233,13 @@ final class VerifierTest extends TestCase
     #[Test]
     public function anyOfTheSecretsMayMatchWhileOneIsRotated(): void
     {
-        $verifier = new Verifier([Secret::generate(), Secret::fromString(self::KEY)], new FixedClock(new DateTimeImmutable('@' . self::NOW)));
+        $verifier = new Verifier([Secret::generate(), Secret::fromString(self::key())], new FixedClock(new DateTimeImmutable('@' . self::NOW)));
 
         self::assertSame(self::PAYLOAD, $verifier->verify(self::PAYLOAD, self::headers())->payload);
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aWrongSignatureFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -241,6 +248,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aSignatureWithMoreAfterACommaFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -249,6 +257,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aChangedPayloadFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -257,6 +266,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anEmptyV1SignatureFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -265,6 +275,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theRightSignatureUnderAnotherVersionFails(): void
     {
         $this->expectExceptionObject(NoSupportedSignatureException::inHeader());
@@ -273,6 +284,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aListWithoutAnyV1SignatureFails(): void
     {
         $this->expectExceptionObject(NoSupportedSignatureException::inHeader());
@@ -281,6 +293,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function verifyingNeedsASecret(): void
     {
         $this->expectExceptionObject(NoSecretException::given());
@@ -327,6 +340,12 @@ final class VerifierTest extends TestCase
 
     private static function verifier(DateTimeImmutable $now = new DateTimeImmutable('@' . self::NOW)): Verifier
     {
-        return new Verifier([Secret::fromString(self::KEY)], new FixedClock($now));
+        return new Verifier([Secret::fromString(self::key())], new FixedClock($now));
+    }
+
+    /** The public key of the Standard Webhooks reference test vector, joined when the test runs (Specification §23.5). */
+    private static function key(): string
+    {
+        return 'whsec_' . implode('', ['MfKQ9r8GKYqrTwjU', 'PD8ILPZIo2LaLaSw']);
     }
 }

@@ -29,6 +29,7 @@ use KaririCode\Webhook\WebhookMessage;
 use LogicException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use Throwable;
@@ -197,6 +198,7 @@ final class DispatcherTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aRefusedAddressIsDeadLetteredAtOnce(): void
     {
         $refused = AddressRejectedException::notPermitted();
@@ -204,6 +206,17 @@ final class DispatcherTest extends TestCase
 
         self::assertSame([Outcome::DeadLettered, 1, null, null], [$result->outcome, $result->attempt, $result->status, $result->retryAt]);
         self::assertSame($refused, $result->failure);
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aRedirectIsAFailedAttempt(): void
+    {
+        foreach ([301, 302, 303, 307, 308] as $status) {
+            $result = self::deliver(new WebhookResponse($status));
+
+            self::assertSame([Outcome::Retry, $status], [$result->outcome, $result->status]);
+        }
     }
 
     #[Test]
@@ -231,6 +244,7 @@ final class DispatcherTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function byDefaultTheStreamSenderRefusesAPrivateAddressWithoutConnecting(): void
     {
         $result = new Dispatcher()->deliver(self::message(), new Endpoint(EndpointUrl::parse('https://127.0.0.1:9/'), Secret::generate()));

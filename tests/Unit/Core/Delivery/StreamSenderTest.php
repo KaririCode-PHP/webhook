@@ -15,6 +15,7 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use KaririCode\Webhook\Tests\Support\StaticResolver;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -66,6 +67,7 @@ final class StreamSenderTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aNameWithoutAddressesIsUnresolved(): void
     {
         $this->expectExceptionObject(UnresolvedHostException::noAddress());
@@ -85,6 +87,7 @@ final class StreamSenderTest extends TestCase
 
     /** @param list<string> $addresses */
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('answersWithARefusedAddress')]
     public function anyRefusedAddressOfTheNameStopsTheAttempt(array $addresses): void
     {
@@ -103,6 +106,7 @@ final class StreamSenderTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('refusedLiterals')]
     public function anAddressInTheUrlIsCheckedWithoutALookup(string $url): void
     {

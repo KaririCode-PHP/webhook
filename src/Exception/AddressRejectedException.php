@@ -25,8 +25,22 @@ use KaririCode\Exception\PermissionDeniedException;
  *
  * Example:
  *
- *     new StreamSender()->send($requestTo127001);
- *     // [WH_4160] The endpoint resolves to an address that is not public ...
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Exception\AddressRejectedException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $request = new WebhookRequest(EndpointUrl::parse('https://169.254.169.254/latest'), [], '{}');
+ *
+ * try {
+ *     new StreamSender()->send($request);
+ * } catch (AddressRejectedException $refused) {
+ *     assert($refused->errorCode === WebhookCode::AddressRejected);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: OWASP SSRF Prevention Cheat Sheet; OWASP ASVS 5.0 V1.3.6;
  * Standard Webhooks, "Server side request forgery (SSRF)";

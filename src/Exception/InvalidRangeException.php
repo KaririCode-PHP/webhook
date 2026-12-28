@@ -24,7 +24,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new AddressPolicy('10.0.0.0/33')` throws malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Network\AddressPolicy;
+ * use KaririCode\Webhook\Exception\InvalidRangeException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * try {
+ *     new AddressPolicy('10.0.0.0/33');
+ * } catch (InvalidRangeException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidRange);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.
