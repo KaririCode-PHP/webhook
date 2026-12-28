@@ -212,6 +212,17 @@ final class HttpsDeliveryTest extends TestCase
 
     #[Test]
     #[Group('fail-closed')]
+    public function anEndpointWithTls11AndNothingNewerFailsTheHandshake(): void
+    {
+        $server = $this->serve('old-tls');
+
+        $this->expectExceptionObject(TlsFailedException::handshake());
+
+        self::sender()->send(self::request($server));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
     public function aCertificateTheTrustStoreDoesNotKnowFailsTheHandshake(): void
     {
         $server = $this->serve('status:200');

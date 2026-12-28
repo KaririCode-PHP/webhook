@@ -22,7 +22,8 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Adopt the admitted KaririCode DevKit 1.14.0 and its first-party cognitive complexity checks (Specification 4.10.1, E-099), replacing the abandoned external rule. CI PHAR pins and the tool lock are updated; the analysis scope and complexity limits are unchanged.
 - `composer security` also runs the new `fail-closed` test group: forged
-  signatures, internal addresses, hostile URLs and answers, and bad certificates.
+  signatures, internal addresses, hostile URLs and answers, bad certificates and
+  TLS 1.1.
 - `composer.json` declares the error code range, WH 4100–4199.
 
 ### Documentation
