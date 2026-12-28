@@ -417,7 +417,7 @@ final class SpecConformanceTest extends TestCase
     #[Test]
     public function theRuntimeDependsOnPhpOpensslTheExceptionPackageAndPsrClock(): void
     {
-        /** @var array{require: array<string, string>, extra: array{kariricode: array{arfa: array{version: string, level: int}, asvs: array{version: string, level: int}, spec: string}}} $composer */
+        /** @var array{require: array<string, string>, extra: array{kariricode: array{arfa: array{version: string, level: int}, asvs: array{version: string, level: int}, spec: string, error-code-range: string}}} $composer */
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(
@@ -429,6 +429,7 @@ final class SpecConformanceTest extends TestCase
         self::assertSame(['version' => '1.3', 'level' => 1], $composer['extra']['kariricode']['arfa'], '§29.3 G4');
         self::assertSame(['version' => '5.0', 'level' => 1], $composer['extra']['kariricode']['asvs'], '§29.3 G4');
         self::assertSame('4.8.1', $composer['extra']['kariricode']['spec'], 'E-044');
+        self::assertSame('WH 4100–4199', $composer['extra']['kariricode']['error-code-range'], 'the block of WebhookCode in CODE-BLOCKS.md');
     }
 
     #[Test]

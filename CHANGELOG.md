@@ -13,12 +13,17 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 ### Changed
 
 - Adopt the admitted KaririCode DevKit 1.14.0 and its first-party cognitive complexity checks (Specification 4.10.1, E-099), replacing the abandoned external rule. CI PHAR pins and the tool lock are updated; the analysis scope and complexity limits are unchanged.
+- `composer security` also runs the new `fail-closed` test group: forged
+  signatures, internal addresses, hostile URLs and answers, and bad certificates.
+- `composer.json` declares the error code range, WH 4100–4199.
 
 ### Documentation
 
 - The README opens with what the library is for, its use cases and its feature
   families (Specification 4.11.0 §17.2, E-101). *Limits* says that the address
   guard belongs to `StreamSender` and that a message may arrive twice.
+- The docblock of `Sender` says that a sender of your own gets an unchecked URL
+  and must refuse internal addresses itself.
 
 ## [3.0.1] — 2026-12-20
 

@@ -498,8 +498,9 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
+| Error codes | WH 4100–4199 |
 
-The error codes are WH 4100–4199 ([Errors](#errors)). The ASVS 5.0 requirements, one by one, with the tests behind them:
+The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map). The wire format
 follows the [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md).
 
@@ -528,7 +529,7 @@ and they run the configs committed at the root; nothing is in
 composer install    # the runtime dependencies, from composer.lock
 kcode init          # the toolchain pinned in devkit.php, into .kcode/
 composer check      # every gate CI runs, in order
-composer security   # validate, audit of both locks, secret scan
+composer security   # validate, audit of both locks, secret scan, fail-closed tests
 composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 ```
 
@@ -542,7 +543,7 @@ composer sbom       # CycloneDX 1.5 to sbom.cdx.json
 | `test`, `test-unit`, `test-integration`, `test-conformance` | `kcode test` | every suite, or one |
 | `mutation` | `kcode run infection` | MSI and covered MSI of at least 80% |
 | `check` | the scripts above, in CI order | every gate |
-| `security` | `composer audit` of both locks, `kcode secret:scan` | advisories and secrets |
+| `security` | `composer audit` of both locks, `kcode secret:scan`, `kcode test --group=fail-closed` | advisories, secrets, and that faults end in a refusal |
 | `sbom` | `kcode sbom` | a CycloneDX 1.5 SBOM |
 | `assure` | `kcode assure` | the gates of `check` and the dependency audit, as one decision |
 
@@ -556,7 +557,7 @@ documentation, its links and their anchors.
 
 ## Documentation
 
-- [SPEC-001: kariricode/webhook 2.0.0](docs/spec/SPEC-001-webhook.md)
+- [SPEC-001: kariricode/webhook 3.x](docs/spec/SPEC-001-webhook.md)
 - [Architecture decision records](docs/adr) (8)
 - [QD-V480-COMPLIANCE: kariricode/webhook](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/webhook](docs/quality/QD-V460-COMPLIANCE.md)
