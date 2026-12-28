@@ -6,26 +6,32 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-28
+
 ### Security
 
 - `AddressPolicy` refuses every IPv6 address outside 2000::/3, except NAT64 of a
-  public IPv4 address. It permitted IPv4-translated addresses, such as
-  `::ffff:0:127.0.0.1`, which reach a private network where a stateless
-  IPv4/IPv6 translator runs, and unallocated ones, such as `4000::1`. A range
-  that you allow stays allowed.
-
-### Dependencies
-
-- `kariricode/exception` 3.x is accepted as well as 2.1.3 and later 2.x releases.
+  public IPv4 address. It permitted IPv4-translated addresses, which reach a
+  private network where a stateless IPv4/IPv6 translator runs, and unallocated
+  ones. A range that you allow stays allowed.
 
 ### Changed
 
-- Development only: KaririCode DevKit 1.14.0 runs the gates, and its own cognitive
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
+- Development only: KaririCode DevKit 1.15.0 runs the gates, and its own cognitive
   complexity check replaces an abandoned external rule. The limits are unchanged.
 - `composer security` also runs the new `fail-closed` test group: forged
   signatures, internal addresses, hostile URLs and answers, bad certificates and
   TLS 1.1.
 - `composer.json` declares the error code range, WH 4100–4199.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Documentation
 

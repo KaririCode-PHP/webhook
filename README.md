@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%201-blue)](SECURITY.md)
-[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
+[![Spec](https://img.shields.io/badge/Spec-4.11.0-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.11.0)
 
 Standard Webhooks signing and verification, and an HTTPS sender that refuses internal addresses and retries.
 
@@ -118,7 +118,7 @@ dispatcher, so tests control the time.
 
 ## Requirements
 
-PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.3 or ^3.0 (the family
+PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^3.0 (the family
 bases and the WH block of codes, which 2.1.3 registers) and `psr/clock`
 ^1.0 (the time a verifier and a dispatcher read).
 
@@ -402,7 +402,7 @@ var_dump($internal->permits('10.20.4.2'));        // bool(true)
 | `tests` | 28 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
-results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
+results: [QD-V4110](docs/quality/QD-V4110-COMPLIANCE.md). Working on the
 package: [CONTRIBUTING.md](CONTRIBUTING.md). Security policy:
 [SECURITY.md](SECURITY.md).
 
@@ -414,7 +414,7 @@ sender   application ── WebhookMessage ─▶ Dispatcher::deliver(message, e
                                             ├─ Sender ─▶ StreamSender ─▶ Resolver · AddressPolicy ─▶ HTTPS endpoint
                                             └─ RetrySchedule ─▶ DeliveryResult(Outcome, retryAt, failure)
 receiver application ── raw body + headers ─▶ Verifier::verify() ─▶ VerifiedWebhook ─▶ message()
-kariricode/exception ^2.1.3 or ^3.0   family bases · WH 4100–4199
+kariricode/exception ^3.0   family bases · WH 4100–4199
 psr/clock ^1.0                the time of an attempt and of a verification
 ```
 
@@ -491,11 +491,11 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.11.0, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.8.1 |
+| KaririCode Specification | 4.11.0 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
 | Error codes | WH 4100–4199 |
@@ -509,7 +509,7 @@ follows the [Standard Webhooks specification](https://github.com/standard-webhoo
 The 57 public types tagged `@api` are covered: within 3.x, a release does
 not remove or rename a type, a public method, a public property, a
 constant or an enum case, and does not change a signature in a way that
-breaks a caller (KaririCode Specification 4.6 §32.3). The 4 types tagged
+breaks a caller (KaririCode Specification 4.11.0 §32.3). The 4 types tagged
 `@internal` are implementation: other packages do not use them, and they
 may change in any release. The promise also covers the codes of
 `WebhookCode`, the wire format, and the outcome each answer leads to.
@@ -559,6 +559,7 @@ documentation, its links and their anchors.
 
 - [SPEC-001: kariricode/webhook 3.x](docs/spec/SPEC-001-webhook.md)
 - [Architecture decision records](docs/adr) (8)
+- [QD-V4110-COMPLIANCE: kariricode/webhook 3.1.0](docs/quality/QD-V4110-COMPLIANCE.md)
 - [QD-V480-COMPLIANCE: kariricode/webhook](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/webhook](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Webhook — Documentation](docs/README.md)
