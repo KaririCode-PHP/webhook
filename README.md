@@ -119,7 +119,7 @@ dispatcher, so tests control the time.
 ## Requirements
 
 PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^3.0 (the family
-bases and the WH block of codes, which 2.1.3 registers) and `psr/clock`
+bases and the registry of the WH block of codes) and `psr/clock`
 ^1.0 (the time a verifier and a dispatcher read).
 
 ## Installation
