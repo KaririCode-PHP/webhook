@@ -12,8 +12,9 @@ use Random\Randomizer;
  * When a failed delivery is tried again: a list of delays, the first after
  * the first attempt, so a schedule of n delays allows n + 1 attempts. The
  * default is the example schedule of Standard Webhooks: immediately, then
- * 5 seconds, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 24 hours after
- * each failure, about three days in all. Each delay moves by up to 20% of
+ * 5 seconds, 5 minutes, 30 minutes, 2, 5, 10, 14, 20 and 24 hours, each
+ * counted from the start of the attempt before it, about three days in all
+ * (the caller adds the delay). Each delay moves by up to 20% of
  * itself either way, in whole seconds (the jitter), so deliveries that
  * failed together do not return together.
  *
