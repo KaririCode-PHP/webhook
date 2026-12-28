@@ -13,6 +13,7 @@ use KaririCode\Webhook\Exception\PayloadTooLargeException;
 use KaririCode\Webhook\WebhookMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -62,6 +63,7 @@ final class WebhookMessageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidIds')]
     public function anIdBreakingTheRuleIsRefused(string $id): void
     {
@@ -214,6 +216,7 @@ final class WebhookMessageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidPayloads')]
     public function fromPayloadRefusesWhatIsNotAStandardWebhooksMessage(string $payload, InvalidPayloadException $expected): void
     {
@@ -223,6 +226,7 @@ final class WebhookMessageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function fromPayloadChecksTheId(): void
     {
         $this->expectExceptionObject(InvalidIdException::malformed());
@@ -231,6 +235,7 @@ final class WebhookMessageTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function fromPayloadChecksTheSizeBeforeDecoding(): void
     {
         $this->expectExceptionObject(PayloadTooLargeException::beyond(WebhookMessage::MAX_PAYLOAD_BYTES));

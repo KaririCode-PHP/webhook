@@ -10,6 +10,7 @@ use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\Signer;
 use KaririCode\Webhook\WebhookMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -52,6 +53,7 @@ final class SignerTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function signingNeedsASecret(): void
     {
         $this->expectExceptionObject(NoSecretException::given());

@@ -63,8 +63,8 @@ Out of scope, by design:
 
 ## ASVS 5.0 requirement map
 
-The target is level 1; rows above it are listed because the package exists
-for them. ASVS verifies applications, so each row names what the package
+The package declares level 1; rows above it are listed because the package
+exists for them. ASVS verifies applications, so each row names what the package
 does and what stays with the application. The requirement text is
 summarized here; the authoritative wording is in
 [OWASP ASVS 5.0.0](https://github.com/OWASP/ASVS/tree/v5.0.0), chapters
@@ -91,7 +91,8 @@ V1, V11, V12 and V13.
   interface; and `ext-openssl`.
 - `composer.lock` is committed. `composer security` validates the manifest,
   audits the runtime lock and the toolchain lock (`.kcode/composer.lock`)
-  for advisories, and scans the tree for secrets.
+  for advisories, scans the tree for secrets and runs the fail-closed tests
+  (alone: `kcode test --group=fail-closed`).
 - `composer sbom` writes a CycloneDX document; CI keeps it as a build
   artifact.
 - CI installs kcode with a verified checksum, pins every action by its full

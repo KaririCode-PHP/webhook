@@ -9,6 +9,7 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
 use KaririCode\Webhook\Secret;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -66,6 +67,7 @@ final class SecretTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('lengthsOutOfBounds')]
     public function aSecretIsTwentyFourToSixtyFourBytes(int $length): void
     {
@@ -91,6 +93,7 @@ final class SecretTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('notBase64')]
     public function aSecretThatIsNotBase64IsRefused(string $secret): void
     {
@@ -100,6 +103,7 @@ final class SecretTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theBytesStayOutOfDumps(): void
     {
         $secret = Secret::fromString(self::REFERENCE);
@@ -114,6 +118,7 @@ final class SecretTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aSecretCannotBeSerialized(): void
     {
         $this->expectException(\Exception::class);

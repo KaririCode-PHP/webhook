@@ -22,6 +22,7 @@ use KaririCode\Webhook\Verifier;
 use KaririCode\Webhook\WebhookMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -93,6 +94,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('headerNames')]
     public function aMissingHeaderFails(string $name): void
     {
@@ -105,6 +107,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('headerNames')]
     public function aHeaderOverEightKibibytesIsMalformed(string $name): void
     {
@@ -130,6 +133,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('malformedIds')]
     public function aMalformedIdFails(string $id): void
     {
@@ -152,6 +156,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('malformedTimestamps')]
     public function aMalformedTimestampFails(string $timestamp): void
     {
@@ -169,6 +174,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aTimestampOlderThanTheToleranceFails(): void
     {
         $this->expectExceptionObject(TimestampTooOldException::beyond(300));
@@ -177,6 +183,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aTimestampNewerThanTheToleranceFails(): void
     {
         $this->expectExceptionObject(TimestampTooNewException::beyond(300));
@@ -198,6 +205,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theTimestampIsCheckedBeforeTheSignature(): void
     {
         $this->expectExceptionObject(TimestampTooOldException::beyond(300));
@@ -231,6 +239,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aWrongSignatureFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -239,6 +248,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aSignatureWithMoreAfterACommaFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -247,6 +257,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aChangedPayloadFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -255,6 +266,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anEmptyV1SignatureFails(): void
     {
         $this->expectExceptionObject(SignatureMismatchException::noSecretMatches());
@@ -263,6 +275,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theRightSignatureUnderAnotherVersionFails(): void
     {
         $this->expectExceptionObject(NoSupportedSignatureException::inHeader());
@@ -271,6 +284,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aListWithoutAnyV1SignatureFails(): void
     {
         $this->expectExceptionObject(NoSupportedSignatureException::inHeader());
@@ -279,6 +293,7 @@ final class VerifierTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function verifyingNeedsASecret(): void
     {
         $this->expectExceptionObject(NoSecretException::given());

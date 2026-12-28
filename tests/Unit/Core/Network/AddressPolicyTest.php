@@ -9,6 +9,7 @@ use KaririCode\Webhook\Core\Network\AddressRange;
 use KaririCode\Webhook\Exception\InvalidRangeException;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -60,6 +61,7 @@ final class AddressPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('notPublic')]
     public function refusesAddressesThatAreNotPublic(string $address): void
     {
@@ -96,6 +98,7 @@ final class AddressPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('notAddresses')]
     public function refusesWhatIsNotAnAddress(string $value): void
     {
@@ -123,6 +126,7 @@ final class AddressPolicyTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aRangeThatIsNotOneIsRefused(): void
     {
         $this->expectExceptionObject(InvalidRangeException::malformed());

@@ -20,6 +20,7 @@ use KaririCode\Webhook\Exception\NoSecretException;
 use KaririCode\Webhook\Secret;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -44,6 +45,7 @@ final class MessagesOfAnAttemptTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anEndpointNeedsASecret(): void
     {
         $this->expectExceptionObject(NoSecretException::given());
@@ -77,6 +79,7 @@ final class MessagesOfAnAttemptTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     #[DataProvider('invalidHeaders')]
     public function aHeaderThatCouldBreakTheRequestIsRefused(string $name, string $value): void
     {

@@ -31,6 +31,7 @@ use KaririCode\Webhook\Verifier;
 use KaririCode\Webhook\WebhookMessage;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -133,6 +134,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aSlowEndpointRunsOutTheDeadline(): void
     {
         $server = $this->serve('slow');
@@ -149,6 +151,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aHandshakeThatNeverEndsRunsOutTheDeadline(): void
     {
         $server = $this->serve('silent');
@@ -175,6 +178,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anAnswerThatIsNotHttpIsAProtocolFailure(): void
     {
         $server = $this->serve('garbage');
@@ -185,6 +189,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aHugeHeadIsAProtocolFailure(): void
     {
         $server = $this->serve('huge');
@@ -195,6 +200,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function anEndpointWithoutTlsFailsTheHandshake(): void
     {
         $server = $this->serve('plain');
@@ -205,6 +211,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aCertificateTheTrustStoreDoesNotKnowFailsTheHandshake(): void
     {
         $server = $this->serve('status:200');
@@ -215,6 +222,7 @@ final class HttpsDeliveryTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aCertificateForAnotherNameFailsTheHandshake(): void
     {
         $server = $this->serve('status:200');
