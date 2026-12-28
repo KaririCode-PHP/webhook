@@ -16,11 +16,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Dependencies
 
-- Accept published Exception 3.x alongside the existing 2.x range.
+- `kariricode/exception` 3.x is accepted as well as 2.1.3 and later 2.x releases.
 
 ### Changed
 
-- Adopt the admitted KaririCode DevKit 1.14.0 and its first-party cognitive complexity checks (Specification 4.10.1, E-099), replacing the abandoned external rule. CI PHAR pins and the tool lock are updated; the analysis scope and complexity limits are unchanged.
+- Development only: KaririCode DevKit 1.14.0 runs the gates, and its own cognitive
+  complexity check replaces an abandoned external rule. The limits are unchanged.
 - `composer security` also runs the new `fail-closed` test group: forged
   signatures, internal addresses, hostile URLs and answers, bad certificates and
   TLS 1.1.
