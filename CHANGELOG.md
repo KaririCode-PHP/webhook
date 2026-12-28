@@ -6,6 +6,14 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- `AddressPolicy` refuses every IPv6 address outside 2000::/3, except NAT64 of a
+  public IPv4 address. It permitted IPv4-translated addresses, such as
+  `::ffff:0:127.0.0.1`, which reach a private network where a stateless
+  IPv4/IPv6 translator runs, and unallocated ones, such as `4000::1`. A range
+  that you allow stays allowed.
+
 ### Dependencies
 
 - Accept published Exception 3.x alongside the existing 2.x range.

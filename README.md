@@ -329,9 +329,9 @@ a connection:
   request inward.
 
 `AddressPolicy` decides what is public: PHP's global-range filter (RFC
-6890), and on top of it multicast, the retired 6to4 relay, site-local,
-local-use NAT64, the 3fff::/20 documentation range and SRv6, which that
-filter lets through. An address in the NAT64 prefix 64:ff9b::/96 is judged
+6890), and on top of it what that filter lets through: multicast, the
+retired 6to4 relay, the 3fff::/20 documentation range and all IPv6 outside
+2000::/3, the block of global unicast addresses. An address in the NAT64 prefix 64:ff9b::/96 is judged
 by the IPv4 address it carries. Webhooks on a private network name its
 range:
 

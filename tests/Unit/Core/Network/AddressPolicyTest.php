@@ -43,6 +43,8 @@ final class AddressPolicyTest extends TestCase
         yield 'IPv4-mapped loopback' => ['::ffff:127.0.0.1'];
         yield 'IPv4-mapped metadata service' => ['::ffff:169.254.169.254'];
         yield 'IPv4-compatible' => ['::127.0.0.1'];
+        yield 'IPv4-translated loopback' => ['::ffff:0:127.0.0.1'];
+        yield 'IPv4-translated metadata service' => ['::ffff:0:169.254.169.254'];
         yield 'NAT64 of a private address' => ['64:ff9b::a00:1'];
         yield 'NAT64 of loopback' => ['64:ff9b::7f00:1'];
         yield 'local-use NAT64' => ['64:ff9b:1::1'];
@@ -52,6 +54,9 @@ final class AddressPolicyTest extends TestCase
         yield 'IPv6 documentation' => ['2001:db8::1'];
         yield '6to4' => ['2002:a00:1::1'];
         yield 'IPv6 documentation, 3fff::/20' => ['3fff::1'];
+        yield 'IPv6 not allocated, below 2000::/3' => ['1fff:ffff::1'];
+        yield 'IPv6 not allocated, above 2000::/3' => ['4000::1'];
+        yield 'IPv6 not allocated, 8000::/3' => ['8000::1'];
         yield 'SRv6' => ['5f00::1'];
         yield 'unique local' => ['fd12::1'];
         yield 'link-local' => ['fe80::1'];
@@ -76,6 +81,8 @@ final class AddressPolicyTest extends TestCase
         yield 'next to TEST-NET-3' => ['203.0.114.7'];
         yield 'a public IPv6 address' => ['2606:4700:4700::1111'];
         yield 'another IPv6 one' => ['2001:4860:4860::8888'];
+        yield 'a third IPv6 one' => ['2400::1'];
+        yield 'near the end of global unicast' => ['3ffe:ffff::1'];
         yield 'NAT64 of a public address' => ['64:ff9b::808:808'];
         yield 'AS112 delegation' => ['2620:4f:8000::1'];
     }

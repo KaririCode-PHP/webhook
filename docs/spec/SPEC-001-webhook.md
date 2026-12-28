@@ -117,8 +117,8 @@ be resolved (StreamSenderTest).
 
 6.3. The policy MUST permit an address in an allowed range, and otherwise
 only an address PHP's global-range filter accepts that is not multicast,
-192.88.99.0/24, fec0::/10, 64:ff9b:1::/48, 3fff::/20 or 5f00::/16; an
-address in 64:ff9b::/96 MUST be judged by its embedded IPv4 address
+192.88.99.0/24, 3fff::/20 or IPv6 outside 2000::/3; an address in
+64:ff9b::/96 MUST be judged by its embedded IPv4 address
 (AddressPolicyTest).
 
 6.4. The connection MUST go to a checked address, with TLS 1.2 or 1.3, the
