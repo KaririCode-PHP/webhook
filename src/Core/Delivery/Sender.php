@@ -25,7 +25,32 @@ use KaririCode\Webhook\Exception\HttpProtocolException;
  *
  * Example:
  *
- *     $dispatcher = new Dispatcher(new StreamSender(new AddressPolicy('10.20.0.0/16')));
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Dispatcher;
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\Sender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Delivery\WebhookResponse;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::generate());
+ * $sender = new class implements Sender {
+ *     public ?WebhookRequest $sent = null;   // an egress proxy would transmit it
+ *
+ *     public function send(WebhookRequest $request): WebhookResponse
+ *     {
+ *         $this->sent = $request;
+ *         return new WebhookResponse(200);
+ *     }
+ * };
+ * new Dispatcher($sender)->deliver($message, $endpoint);
+ *
+ * assert($sender->sent?->body === $message->payload);
+ * ```
  *
  * References: Standard Webhooks, "Delivery success and failure", "Request
  * timeouts" and "Server side request forgery (SSRF)"; ADR-004.

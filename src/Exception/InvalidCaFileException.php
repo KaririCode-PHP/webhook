@@ -23,7 +23,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new StreamSender(caFile: '/nowhere.pem')` throws unreadable().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Exception\InvalidCaFileException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * try {
+ *     new StreamSender(caFile: '/nowhere.pem');
+ * } catch (InvalidCaFileException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidCaFile);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

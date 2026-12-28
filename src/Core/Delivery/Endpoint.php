@@ -21,8 +21,19 @@ use KaririCode\Webhook\Secret;
  *
  * Example:
  *
- *     $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::fromString($row['secret']));
- *     $rotating = new Endpoint($endpoint->url, $newSecret, ...$endpoint->secrets);
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Secret;
+ *
+ * $url = EndpointUrl::parse('https://hooks.example.com/in');
+ * $old = Secret::generate();
+ *
+ * // while a secret rotates, every attempt is signed with both
+ * $rotating = new Endpoint($url, Secret::generate(), $old);
+ *
+ * assert(count($rotating->secrets) === 2);
+ * ```
  *
  * References: Standard Webhooks, "Signature scheme" (rotation with several
  * signatures); ADR-001; ADR-005.

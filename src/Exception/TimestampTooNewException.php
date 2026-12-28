@@ -25,8 +25,27 @@ use KaririCode\Exception\UnauthenticatedException;
  *
  * Side effects: none.
  *
- * Example: a timestamp an hour ahead with a tolerance of 300 seconds throws
- * beyond(300).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\TimestampTooNewException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\Verifier;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable('+1 hour'), $secret);
+ *
+ * try {
+ *     new Verifier([$secret])->verify($message->payload, $headers);
+ * } catch (TimestampTooNewException $refused) {
+ *     assert($refused->tolerance === 300);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

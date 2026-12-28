@@ -23,7 +23,32 @@ use KaririCode\Exception\RuntimeException;
  *
  * Side effects: none.
  *
- * Example: an endpoint on a host without DNS records throws noAddress().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Network\Resolver;
+ * use KaririCode\Webhook\Exception\UnresolvedHostException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $resolver = new class implements Resolver {
+ *     public function resolve(string $host): array
+ *     {
+ *         return [];   // the name has no address record
+ *     }
+ * };
+ * $sender = new StreamSender(resolver: $resolver);
+ * $request = new WebhookRequest(EndpointUrl::parse('https://gone.example.com/in'), [], '{}');
+ *
+ * try {
+ *     $sender->send($request);
+ * } catch (UnresolvedHostException $refused) {
+ *     assert($refused->errorCode === WebhookCode::Unresolved);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

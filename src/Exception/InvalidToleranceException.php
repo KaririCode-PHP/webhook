@@ -24,7 +24,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new Verifier($secrets, tolerance: 0)` throws outOfRange(3600).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\InvalidToleranceException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Verifier;
+ *
+ * try {
+ *     new Verifier([Secret::generate()], toleranceSeconds: 0);
+ * } catch (InvalidToleranceException $refused) {
+ *     assert($refused->maximum === 3600);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

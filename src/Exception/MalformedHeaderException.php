@@ -24,7 +24,28 @@ use KaririCode\Exception\UnauthenticatedException;
  *
  * Side effects: none.
  *
- * Example: a webhook-timestamp of "soon" throws named('webhook-timestamp').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\MalformedHeaderException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\Verifier;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable(), $secret);
+ * $headers['webhook-timestamp'] = 'soon';
+ *
+ * try {
+ *     new Verifier([$secret])->verify($message->payload, $headers);
+ * } catch (MalformedHeaderException $refused) {
+ *     assert($refused->header === 'webhook-timestamp');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

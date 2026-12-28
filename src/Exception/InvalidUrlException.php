@@ -24,12 +24,20 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `EndpointUrl::parse()` throws tooLong(2048) for a URL of 3,000
- * bytes, notHttps() for `http://hooks.example.com/in`, holdsCredentials()
- * for a URL with a user name or a password before its host,
- * malformedPathOrQuery() for a path with a space or a fragment,
- * malformedHost() for `https://hooks_example/in` and portOutOfRange() for
- * `https://hooks.example.com:0/in`.
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Exception\InvalidUrlException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * try {
+ *     EndpointUrl::parse('http://hooks.example.com/in');
+ * } catch (InvalidUrlException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidUrl);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

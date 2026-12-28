@@ -23,9 +23,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `new WebhookMessage('msg_1', 'invoice.paid', $now, [1, 2])`
- * throws notAnObject(). data that holds a resource throws
- * notEncodable($jsonError), the encoder's failure chained.
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\InvalidDataException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * try {
+ *     WebhookMessage::create('invoice.paid', [1, 2], new DateTimeImmutable());
+ * } catch (InvalidDataException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidData);   // a list, not an object
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

@@ -20,11 +20,33 @@ namespace KaririCode\Webhook\Exception;
  *
  * Example:
  *
- *     try {
- *         $sender->send($request);
- *     } catch (HttpProtocolException) {
- *         $endpoints->flag($endpoint);
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Dispatcher;
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\Sender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Delivery\WebhookResponse;
+ * use KaririCode\Webhook\Exception\HttpProtocolException;
+ * use KaririCode\Webhook\Exception\MalformedResponseException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::generate());
+ * // stands for an HTTPS endpoint that misbehaves
+ * $sender = new class implements Sender {
+ *     public function send(WebhookRequest $request): WebhookResponse
+ *     {
+ *         throw MalformedResponseException::statusLine();
  *     }
+ * };
+ *
+ * $result = new Dispatcher($sender)->deliver($message, $endpoint);
+ *
+ * assert($result->failure instanceof HttpProtocolException);   // flag the endpoint
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-007, ADR-008.
  *

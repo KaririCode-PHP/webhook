@@ -43,10 +43,22 @@ use Psr\Clock\ClockInterface;
  *
  * Example:
  *
- *     $verifier = new Verifier([Secret::fromString(getenv('WEBHOOK_SECRET'))]);
- *     $webhook = $verifier->verify(file_get_contents('php://input'), getallheaders());
- *     $webhook->id;          // the idempotency key
- *     $webhook->message();   // the type, the time and the data
+ * ```php
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\Verifier;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable(), $secret);
+ *
+ * // in a controller: the raw request body and the request headers
+ * $webhook = new Verifier([$secret])->verify($message->payload, $headers);
+ *
+ * assert($webhook->message()->type === 'invoice.paid');
+ * ```
  *
  * References: Standard Webhooks, "Verifying signatures"; the reference PHP
  * library (tolerance of 5 minutes); RFC 2104; OWASP ASVS 5.0 V11.2.4;

@@ -24,10 +24,14 @@ namespace KaririCode\Webhook\Core\Delivery;
  *
  * Example:
  *
- *     $result = $dispatcher->deliver($message, $endpoint, $attempt);
- *     if (!$result->outcome->isFinal()) {
- *         $queue->schedule($message->id, $attempt + 1, $result->retryAt);
- *     }
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Outcome;
+ *
+ * $outcome = Outcome::from('throttled');
+ *
+ * assert(!$outcome->isFinal());   // schedule another attempt
+ * assert(Outcome::EndpointGone->isFinal());
+ * ```
  *
  * References: Standard Webhooks, "Delivery success and failure" and
  * "Deliverability and reliability"; ADR-005.

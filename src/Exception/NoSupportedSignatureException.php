@@ -24,7 +24,29 @@ use KaririCode\Exception\UnauthenticatedException;
  *
  * Side effects: none.
  *
- * Example: a webhook-signature of "v2,abc" throws inHeader().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\NoSupportedSignatureException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\Verifier;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable(), $secret);
+ * $headers['webhook-signature'] = 'v2,abc';
+ *
+ * try {
+ *     new Verifier([$secret])->verify($message->payload, $headers);
+ * } catch (NoSupportedSignatureException $refused) {
+ *     assert($refused->errorCode === WebhookCode::NoSupportedSignature);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

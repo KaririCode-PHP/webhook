@@ -24,8 +24,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: a header `X-Trace` whose value holds a line break throws
- * named('X-Trace').
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Exception\InvalidHeaderException;
+ *
+ * try {
+ *     new WebhookRequest(EndpointUrl::parse('https://example.com'), ['X-Trace' => "a\nb"], '');
+ * } catch (InvalidHeaderException $refused) {
+ *     assert($refused->header === 'X-Trace');
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

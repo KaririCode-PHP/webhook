@@ -23,11 +23,18 @@ namespace KaririCode\Webhook\Exception;
  *
  * Example:
  *
- *     try {
- *         $message = new WebhookMessage($id, $type, $now, $data);
- *     } catch (InvalidMessageException $e) {
- *         return $form->error($e->errorCode);
- *     }
+ * ```php
+ * use KaririCode\Webhook\Exception\InvalidMessageException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * try {
+ *     WebhookMessage::create('invoice paid', [], new DateTimeImmutable());
+ * } catch (InvalidMessageException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidType);   // fix the value and resend
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-007, ADR-008.
  *

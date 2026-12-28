@@ -23,7 +23,19 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `new StreamSender(timeout: 0.0)` throws outOfRange(30.0).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Exception\InvalidTimeoutException;
+ *
+ * try {
+ *     new StreamSender(timeoutSeconds: 0.0);
+ * } catch (InvalidTimeoutException $refused) {
+ *     assert($refused->maximum === 30.0);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

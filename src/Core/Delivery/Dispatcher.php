@@ -43,14 +43,31 @@ use Psr\Clock\ClockInterface;
  *
  * Example:
  *
- *     $dispatcher = new Dispatcher();   // StreamSender, the Standard Webhooks schedule, the system clock
- *     $result = $dispatcher->deliver($message, $endpoint, $attempt);
- *     match ($result->outcome) {
- *         Outcome::Delivered => $outbox->done($message->id),
- *         Outcome::Retry, Outcome::Throttled => $outbox->later($message->id, $attempt + 1, $result->retryAt),
- *         Outcome::EndpointGone => $endpoints->disable($endpointId),
- *         Outcome::DeadLettered => $outbox->failed($message->id, $result->failure),
- *     };
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Dispatcher;
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\Outcome;
+ * use KaririCode\Webhook\Core\Delivery\Sender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Delivery\WebhookResponse;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::generate());
+ * $sender = new class implements Sender {
+ *     public function send(WebhookRequest $request): WebhookResponse
+ *     {
+ *         return new WebhookResponse(204);
+ *     }
+ * };
+ *
+ * $result = new Dispatcher($sender)->deliver($message, $endpoint);
+ *
+ * assert($result->outcome === Outcome::Delivered);
+ * ```
  *
  * References: Standard Webhooks, "Delivery success and failure",
  * "Deliverability and reliability" and "Signature scheme"; RFC 9110

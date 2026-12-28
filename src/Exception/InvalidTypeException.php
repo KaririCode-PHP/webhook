@@ -23,8 +23,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `new WebhookMessage('msg_1', 'invoice paid', $now, [])` throws
- * malformed().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\InvalidTypeException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * try {
+ *     WebhookMessage::create('invoice paid', [], new DateTimeImmutable());
+ * } catch (InvalidTypeException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidType);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

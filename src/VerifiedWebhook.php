@@ -22,10 +22,22 @@ use KaririCode\Webhook\Exception\InvalidMessageException;
  *
  * Example:
  *
- *     $webhook = $verifier->verify($body, $headers);
- *     if (!$processed->has($webhook->id)) {
- *         $message = $webhook->message();   // type, timestamp, data
- *     }
+ * ```php
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\Verifier;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable(), $secret);
+ *
+ * $webhook = new Verifier([$secret])->verify($message->payload, $headers);
+ *
+ * assert($webhook->id === $message->id);   // the key to drop a repeated delivery
+ * assert($webhook->message()->data === ['invoice' => 'inv_1042']);
+ * ```
  *
  * References: Standard Webhooks, "Verifying signatures" and "Payload
  * structure"; ADR-003.

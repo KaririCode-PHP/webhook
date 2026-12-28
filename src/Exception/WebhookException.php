@@ -24,11 +24,19 @@ use Throwable;
  *
  * Example:
  *
- *     try {
- *         $webhook = $verifier->verify($body, $headers);
- *     } catch (WebhookException $e) {
- *         $logger->warning($e->getMessage());   // "[WH_4145] No signature ..."
- *     }
+ * ```php
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\Exception\WebhookException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Verifier;
+ *
+ * try {
+ *     new Verifier([Secret::generate()])->verify('{}', []);
+ * } catch (WebhookException $refused) {
+ *     assert($refused->errorCode === WebhookCode::MissingHeader);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: kariricode/exception ErrorCode; ADR-007.
  *

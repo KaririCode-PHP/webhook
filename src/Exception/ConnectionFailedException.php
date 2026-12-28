@@ -22,11 +22,26 @@ namespace KaririCode\Webhook\Exception;
  *
  * Example:
  *
- *     try {
- *         $sender->send($request);
- *     } catch (ConnectionFailedException) {
- *         $outbox->retryLater($request);
- *     }
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\StreamSender;
+ * use KaririCode\Webhook\Core\Delivery\WebhookRequest;
+ * use KaririCode\Webhook\Core\Network\AddressPolicy;
+ * use KaririCode\Webhook\Exception\ConnectionFailedException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ *
+ * $server = stream_socket_server('tcp://127.0.0.1:0');
+ * $url = EndpointUrl::parse('https://' . stream_socket_get_name($server, false) . '/in');
+ * fclose($server);
+ * $sender = new StreamSender(new AddressPolicy('127.0.0.0/8'));
+ *
+ * try {
+ *     $sender->send(new WebhookRequest($url, [], '{}'));
+ * } catch (ConnectionFailedException $refused) {
+ *     assert($refused->errorCode === WebhookCode::ConnectFailed);   // worth another attempt
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-007, ADR-008.
  *

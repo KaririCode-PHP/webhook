@@ -23,8 +23,29 @@ use KaririCode\Exception\ConfigurationException;
  *
  * Side effects: none.
  *
- * Example: `$schedule->delayBefore(9)` on a schedule of 8 attempts throws
- * beyond(8).
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\Dispatcher;
+ * use KaririCode\Webhook\Core\Delivery\Endpoint;
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ * use KaririCode\Webhook\Core\Delivery\RetrySchedule;
+ * use KaririCode\Webhook\Exception\InvalidAttemptException;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $endpoint = new Endpoint(EndpointUrl::parse('https://hooks.example.com/in'), Secret::generate());
+ * $dispatcher = new Dispatcher(schedule: new RetrySchedule([60]));
+ *
+ * try {
+ *     $dispatcher->deliver($message, $endpoint, attempt: 3);
+ * } catch (InvalidAttemptException $refused) {
+ *     assert($refused->attempts === 2);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

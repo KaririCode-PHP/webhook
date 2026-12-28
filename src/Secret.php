@@ -25,10 +25,17 @@ use SensitiveParameterValue;
  *
  * Example:
  *
- *     $secret = Secret::generate();             // 32 random bytes
- *     $stored = $secret->reveal();              // "whsec_...", shown once to the endpoint's owner
- *     Secret::fromString($stored)->sign('msg_1.1700000000.{}');   // base64 HMAC-SHA256
- *     print_r($secret);                         // the class name, never the bytes
+ * ```php
+ * use KaririCode\Webhook\Secret;
+ *
+ * $secret = Secret::generate();
+ *
+ * $stored = $secret->reveal();   // show it once to the owner of the endpoint
+ *
+ * assert(str_starts_with($stored, 'whsec_'));
+ * $content = 'msg_1.1700000000.{}';
+ * assert(Secret::fromString($stored)->sign($content) === $secret->sign($content));
+ * ```
  *
  * References: Standard Webhooks, "Signature scheme" (symmetric secrets of 24
  * to 64 bytes, whsec_ prefix); RFC 2104 (HMAC); OWASP ASVS 5.0 V11.2.3,

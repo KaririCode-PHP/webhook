@@ -27,9 +27,15 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
  *
  * Example:
  *
- *     new AddressPolicy()->permits('203.0.114.7');                  // true
- *     new AddressPolicy()->permits('169.254.169.254');              // false: link-local, a cloud metadata service
- *     new AddressPolicy('10.20.0.0/16')->permits('10.20.1.5');      // true
+ * ```php
+ * use KaririCode\Webhook\Core\Network\AddressPolicy;
+ *
+ * $public = new AddressPolicy();
+ *
+ * assert($public->permits('203.0.114.7'));
+ * assert(!$public->permits('169.254.169.254'));   // link-local: a cloud metadata service
+ * assert(new AddressPolicy('10.20.0.0/16')->permits('10.20.1.5'));
+ * ```
  *
  * References: OWASP SSRF Prevention Cheat Sheet; OWASP ASVS 5.0 V1.3.6;
  * RFC 6890 and the IANA special-purpose address registries; RFC 6052

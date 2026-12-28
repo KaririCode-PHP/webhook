@@ -23,11 +23,26 @@ namespace KaririCode\Webhook\Exception;
  *
  * Example:
  *
- *     try {
- *         $message = $verifier->verify($body, $headers);
- *     } catch (VerificationFailedException) {
- *         return $responses->unauthorized();
- *     }
+ * ```php
+ * use KaririCode\Webhook\Exception\VerificationFailedException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\Verifier;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable(), $secret);
+ *
+ * try {
+ *     new Verifier([$secret])->verify('{}', $headers);
+ * } catch (VerificationFailedException $refused) {
+ *     assert($refused->errorCode === WebhookCode::SignatureMismatch);   // answer 401
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4; ADR-007, ADR-008.
  *

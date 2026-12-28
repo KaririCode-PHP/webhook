@@ -23,12 +23,20 @@ use KaririCode\Exception\ValidationException;
  *
  * Side effects: none.
  *
- * Example: `WebhookMessage::fromPayload('msg_1', $now, '{')` throws
- * notJson(). a payload `[1]` throws notAnObject(). a payload whose type is
- * 42 throws typeNotAString(). a payload whose data is a list throws
- * dataNotAnObject(). a payload whose timestamp is "yesterday" throws
- * timestampMalformed(). a payload whose timestamp is 2026-02-30T00:00:00Z
- * throws timestampNotADate().
+ * Example:
+ *
+ * ```php
+ * use KaririCode\Webhook\Exception\InvalidPayloadException;
+ * use KaririCode\Webhook\Exception\WebhookCode;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * try {
+ *     WebhookMessage::fromPayload('msg_1', '{');
+ * } catch (InvalidPayloadException $refused) {
+ *     assert($refused->errorCode === WebhookCode::InvalidPayload);
+ * }
+ * assert(isset($refused));
+ * ```
  *
  * References: KaririCode Specification 4.8.1 §8.4, E-047, E-073,
  * E-074; ADR-007, ADR-008.

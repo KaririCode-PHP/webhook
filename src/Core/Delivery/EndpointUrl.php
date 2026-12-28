@@ -26,10 +26,15 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
  *
  * Example:
  *
- *     $url = EndpointUrl::parse('https://Hooks.Example.com:8443/in?tenant=7');
- *     $url->host;          // "hooks.example.com"
- *     $url->authority();   // "hooks.example.com:8443", the Host header
- *     $url->target;        // "/in?tenant=7"
+ * ```php
+ * use KaririCode\Webhook\Core\Delivery\EndpointUrl;
+ *
+ * $url = EndpointUrl::parse('https://Hooks.Example.com:8443/in?tenant=7');
+ *
+ * assert($url->host === 'hooks.example.com');
+ * assert($url->authority() === 'hooks.example.com:8443');
+ * assert($url->target === '/in?tenant=7');
+ * ```
  *
  * References: RFC 3986 §3; RFC 9110 §4.2.2 (https) and §7.2 (Host); the
  * WHATWG URL Standard (hosts that end in a number); OWASP ASVS 5.0 V1.3.6;

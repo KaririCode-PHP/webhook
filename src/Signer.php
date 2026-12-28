@@ -25,8 +25,19 @@ use KaririCode\Webhook\Exception\WebhookConfigurationException;
  *
  * Example:
  *
- *     $headers = new Signer()->headers($message, $clock->now(), $secret);
- *     // ['webhook-id' => 'msg_...', 'webhook-timestamp' => '1765886400', 'webhook-signature' => 'v1,...']
+ * ```php
+ * use KaririCode\Webhook\Secret;
+ * use KaririCode\Webhook\Signer;
+ * use KaririCode\Webhook\WebhookMessage;
+ *
+ * $secret = Secret::generate();
+ * $data = ['invoice' => 'inv_1042'];
+ * $message = WebhookMessage::create('invoice.paid', $data, new DateTimeImmutable());
+ * $headers = new Signer()->headers($message, new DateTimeImmutable('@1765886400'), $secret);
+ *
+ * assert($headers['webhook-timestamp'] === '1765886400');
+ * assert(str_starts_with($headers['webhook-signature'], 'v1,'));
+ * ```
  *
  * References: Standard Webhooks, "Signature scheme" and "Webhook headers";
  * RFC 2104; ADR-001.
