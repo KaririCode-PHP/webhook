@@ -421,7 +421,7 @@ final class SpecConformanceTest extends TestCase
         $composer = json_decode((string) file_get_contents(self::ROOT . '/composer.json'), true, 512, JSON_THROW_ON_ERROR);
 
         self::assertSame(
-            ['php' => '^8.4', 'ext-openssl' => '*', 'kariricode/exception' => '^2.1.3', 'psr/clock' => '^1.0'],
+            ['php' => '^8.4', 'ext-openssl' => '*', 'kariricode/exception' => '^2.1.3 || ^3.0', 'psr/clock' => '^1.0'],
             $composer['require'],
             'Spec §31: TLS from ext-openssl (ADR-004), the families and the WH block of kariricode/exception 2.1.3 (ADR-007), the clock of PSR-20 (ADR-003, ADR-005)',
         );

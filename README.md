@@ -75,7 +75,7 @@ HTTPS sender with the standard retry schedule.
 
 ## Requirements
 
-PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.3 (the family
+PHP ^8.4 with `ext-openssl`, `kariricode/exception` ^2.1.3 or ^3.0 (the family
 bases and the WH block of codes, which 2.1.3 registers) and `psr/clock`
 ^1.0 (the time a verifier and a dispatcher read).
 
@@ -347,7 +347,7 @@ sender   application ── WebhookMessage ─▶ Dispatcher::deliver(message, e
                                             ├─ Sender ─▶ StreamSender ─▶ Resolver · AddressPolicy ─▶ HTTPS endpoint
                                             └─ RetrySchedule ─▶ DeliveryResult(Outcome, retryAt, failure)
 receiver application ── raw body + headers ─▶ Verifier::verify() ─▶ VerifiedWebhook ─▶ message()
-kariricode/exception ^2.1.3   family bases · WH 4100–4199
+kariricode/exception ^2.1.3 or ^3.0   family bases · WH 4100–4199
 psr/clock ^1.0                the time of an attempt and of a verification
 ```
 
