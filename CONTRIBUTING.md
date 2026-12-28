@@ -11,9 +11,9 @@ composer sbom        # CycloneDX 1.5 SBOM
 kcode assure --profile=fast   # while working: style, analysis, complexity, loop audit
 ```
 
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs. Install 1.14.0 on PHP 8.4 and check it against its published SHA-256. Mutation testing needs pcov or Xdebug. `kcode assure --plan` prints the controls `devkit.php` selects for `kcode assure`. The integration suite starts `tests/Support/https-server.php` in a child process and makes a self-signed certificate for each run, so it needs `proc_open`, `ext-openssl` and a loopback interface.
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`) installs the tools and runs this repository's configs. Install once, on PHP 8.4, the release that `.github/workflows/ci.yml` pins by version and SHA-256. Mutation testing needs pcov or Xdebug. `kcode assure --plan` prints the controls `devkit.php` selects for `kcode assure`. The integration suite starts `tests/Support/https-server.php` in a child process and makes a self-signed certificate for each run, so it needs `proc_open`, `ext-openssl` and a loopback interface.
 
-## Code rules (KaririCode Specification 4.6.0)
+## Code rules (KaririCode Specification 4.8.1)
 
 - **Files.** `declare(strict_types=1)`, one type per file, PSR-4, PER Coding Style.
 - **Type docblocks.** Each states the domain role, its preconditions, thread-safety and side effects, a usage example, references and an `@see` link (§17), and one tier of §32.3; an `@api` signature exposes no `@internal` type. The conformance suite checks the markers.

@@ -1,6 +1,6 @@
 # KaririCode\Webhook — Documentation
 
-Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to verify it. The package follows KaririCode Specification 4.6.0 and ARFA 1.3 level 1, implements the Standard Webhooks v1 contract, and sends over HTTPS (RFC 9110, RFC 9112) with TLS verified and a guard against server-side request forgery.
+Where each decision about `kariricode/webhook` is written down, and how to verify it. The package follows KaririCode Specification 4.8.1 and ARFA 1.3 level 1, implements the Standard Webhooks v1 contract, and sends over HTTPS (RFC 9110, RFC 9112) with TLS verified and a guard against server-side request forgery.
 
 ## Architecture
 
@@ -36,7 +36,7 @@ Where each decision about `kariricode/webhook` 2.0.0 is written down, and how to
 | [ADR-003](adr/ADR-003-verification-before-anything-else.md) | What the verifier checks, in which order, and what it leaves to the application |
 | [ADR-004](adr/ADR-004-sending-without-reaching-inward.md) | How the sender keeps a customer's URL from reaching the sender's network, and how an attempt is bounded |
 | [ADR-005](adr/ADR-005-outcomes-and-the-retry-schedule.md) | Which outcome each answer leads to, and when the next attempt comes |
-| [ADR-006](adr/ADR-006-scope-and-the-compatibility-promise.md) | What 1.0.0 leaves out, and what a 1.x release may not change |
+| [ADR-006](adr/ADR-006-scope-and-the-compatibility-promise.md) | What the package leaves out, and what a release may not change |
 | [ADR-007](adr/ADR-007-exceptions-and-the-wh-code-block.md) | Which family each exception belongs to, and how the WH block is laid out |
 | [ADR-008](adr/ADR-008-one-class-per-failure.md) | Why each code has its own final class and each rule its own named constructor, and which names a catch keeps |
 | [SPEC-001](spec/SPEC-001-webhook.md) | Normative behaviour: the types, the wire contract, the message, verification, sending, outcomes |
@@ -64,11 +64,11 @@ kariricode-webhook/
 │   │   ├── Delivery/     Dispatcher, DeliveryResult, Outcome, RetrySchedule, Endpoint, EndpointUrl,
 │   │   │                 Sender, StreamSender, WebhookRequest, WebhookResponse, HttpStream, Deadline
 │   │   └── Network/      AddressPolicy, AddressRange, Resolver, SystemResolver
-│   └── Exception/        WebhookCode, WebhookException and ten exceptions
+│   └── Exception/        WebhookCode, WebhookException, five interfaces and 32 exceptions
 ├── tests/
 │   ├── Unit/             one test class per part; the exchange over socket pairs; the dispatcher against scripted answers
 │   ├── Integration/      the sender against a PHP HTTPS server in a child process, well and badly behaved
-│   ├── Conformance/      Specification 4.6.0 rules over src/, §30, §31 and the code block registry
+│   ├── Conformance/      the Specification rules over src/, §30, §31 and the code block registry
 │   └── Support/          the test server, its certificate, a scripted sender, a fixed resolver and clock
 └── docs/                 ADRs, SPEC-001, the quality record
 ```

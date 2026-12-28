@@ -10,17 +10,23 @@
 
 Standard Webhooks signing and verification, and an HTTPS sender that refuses internal addresses and retries.
 
-A webhook is a request one system sends to a URL another system gave it,
-and each end has its own way to get it wrong. The receiver must know the
-request came from the sender and is not a replay; the sender must not let
-a URL point it at its own network, and must know when to try again. This
-package implements the Standard Webhooks contract for both ends: v1
-signatures with `whsec_` secrets on one side, and on the other a guarded
-HTTPS sender with the standard retry schedule.
+A webhook is a request that one system posts to a URL another system gave it,
+and each end can get it wrong. The receiver must know who sent the request and
+that it is not an old copy; the sender must not let a customer's URL reach its
+own network, and must know when to try again. This library covers both ends of
+the [Standard Webhooks](https://github.com/standard-webhooks/standard-webhooks)
+contract. Use it to tell your customers' systems about paid invoices, to accept
+events from a provider that follows the same contract, to sign events between
+your own services, or to add retries to an outbox you already have.
+
+It needs no framework, no queue and no running service: each call checks one
+request or makes one attempt. Storing messages and calling again at the right
+time are your application's work.
 
 ## Contents
 
 - [Overview](#overview)
+- [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
 - [Usage](#usage)
@@ -43,35 +49,72 @@ HTTPS sender with the standard retry schedule.
 
 ## Overview
 
-- **The Standard Webhooks wire contract.** `Signer` writes the headers
-  `webhook-id`, `webhook-timestamp` and `webhook-signature`; a v1 signature
-  is the base64 HMAC-SHA256 of `id.timestamp.payload` under a `whsec_`
-  secret of 24 to 64 bytes. Every secret of an endpoint signs, so a secret
-  rotates without a gap, and the test vector of the reference libraries
-  passes ([ADR-001](docs/adr/ADR-001-the-standard-webhooks-v1-contract.md)).
-- **A message signed as it is sent.** `WebhookMessage` encodes the type,
-  the time and the data once; the payload bytes are what is signed and
-  sent on every attempt, under an id that never changes
-  ([ADR-002](docs/adr/ADR-002-a-message-encoded-once.md)).
-- **Verification that fails closed.** `Verifier` requires the three
-  headers, a timestamp within 5 minutes of its clock, and one v1 signature
-  that matches, compared in constant time. It returns the id for the
-  application to drop duplicates, and leaves the raw payload untouched
-  ([ADR-003](docs/adr/ADR-003-verification-before-anything-else.md)).
-- **A sender that cannot be pointed inward.** `StreamSender` resolves the
-  host once, refuses the attempt when any address is loopback, private,
-  link-local, multicast or otherwise not public, connects to the address
-  it checked with TLS verified against the host name, never follows a
-  redirect, and bounds the attempt with one deadline, 15 seconds by default
-  ([ADR-004](docs/adr/ADR-004-sending-without-reaching-inward.md)).
-- **Outcomes and the retry schedule.** `Dispatcher` turns each answer into
-  an `Outcome` (delivered, retry, throttled, endpoint gone, dead-lettered)
-  and the time of the next attempt, on the example schedule of Standard
-  Webhooks, 10 attempts over about three days, with jitter and Retry-After
-  ([ADR-005](docs/adr/ADR-005-outcomes-and-the-retry-schedule.md)).
-- **One code per failure.** Every exception carries a code of the WH block,
-  4100–4199, on a family base of kariricode/exception
-  ([ADR-007](docs/adr/ADR-007-exceptions-and-the-wh-code-block.md)).
+The two ends share one format: an id, a timestamp and a signature travel as
+headers beside a JSON body. The sender encodes a message once and signs the same
+bytes on every attempt. The receiver checks the raw body before it reads
+anything in it. After each attempt the dispatcher answers one question: is this
+message done, or when should you try again?
+
+| You want to | Use | See |
+|---|---|---|
+| accept a webhook only from its real sender | the verifier | [Receiving webhooks](#receiving-webhooks) |
+| notify a customer's URL without exposing your network | the dispatcher and its guarded sender | [Sending webhooks](#sending-webhooks), [The address guard](#the-address-guard) |
+| retry failed deliveries for days | the retry schedule, with your queue or table | [Outcomes and retries](#outcomes-and-retries) |
+| change a secret without losing deliveries | several secrets per endpoint | [Receiving webhooks](#receiving-webhooks) |
+| deliver to hosts on a private network | an allowed range and your own CA file | [The address guard](#the-address-guard) |
+| send through an HTTP client or an egress proxy you already have | a sender of your own | [Sending webhooks](#sending-webhooks) |
+
+**Boundaries.** The library keeps no state. Your application stores endpoints,
+secrets and messages, schedules the next attempt, and remembers the ids it has
+handled. To reach the same person by email or webhook, by preference, see
+[notification](https://github.com/KaririCode-PHP/notification), which builds on
+this package; for the queue around the dispatcher, see
+[queue](https://github.com/KaririCode-PHP/queue).
+
+## Features
+
+**Both ends**
+
+- **Messages.** A type such as `invoice.paid`, a time and an object of data,
+  encoded once under an id that stays the same on every attempt; or the stored
+  bytes of an earlier attempt, read back.
+  [Usage](#usage), [ADR-002](docs/adr/ADR-002-a-message-encoded-once.md)
+- **Signatures and secrets.** Version 1 signatures (HMAC-SHA256) with `whsec_`
+  secrets of 24 to 64 bytes. The library generates a secret, reads one, and
+  keeps it out of dumps and serialization. The signer also works alone, when
+  another client sends the request.
+  [ADR-001](docs/adr/ADR-001-the-standard-webhooks-v1-contract.md)
+- **Secret rotation.** A sender signs with every secret of the endpoint, and a
+  receiver accepts any of its own, so the two ends need not switch together.
+  [Receiving webhooks](#receiving-webhooks)
+
+**Receiving**
+
+- **Verification.** The three headers, a timestamp within 5 minutes (from 1
+  second to an hour, if you change it), and a signature compared in constant
+  time. Any doubt is an exception with its own code. It accepts the headers of
+  `getallheaders()` or of a PSR-7 request.
+  [Receiving webhooks](#receiving-webhooks)
+
+**Sending**
+
+- **Delivery outcomes.** Delivered, retry, throttled, endpoint gone or
+  dead-lettered, with the time of the next attempt and the reason of the
+  failure. [Outcomes and retries](#outcomes-and-retries)
+- **Retry schedule.** The example of the specification by default, 10 attempts
+  over about 75 hours, or delays of your own. Jitter spreads the retries, and a
+  Retry-After header may lengthen a delay.
+  [Outcomes and retries](#outcomes-and-retries)
+- **Guarded HTTPS sender.** It refuses a host with any address that is not
+  public, connects to an address it checked, verifies TLS, never follows a
+  redirect, and stops at one deadline (15 seconds by default).
+  [The address guard](#the-address-guard)
+- **Your own transport or resolver.** The network is behind two small
+  interfaces: one sends an attempt, the other resolves a host name.
+  [Sending webhooks](#sending-webhooks)
+
+A PSR-20 clock may replace the system clock in the verifier and in the
+dispatcher, so tests control the time.
 
 ## Requirements
 
@@ -88,9 +131,16 @@ composer require kariricode/webhook
 ## Usage
 
 The sender signs each attempt; the receiver checks the raw body and the
-headers as they arrived.
+headers as they arrived. This file is complete and plays both parts, without a
+network: save it beside `vendor/` and run it.
 
 ```php
+<?php
+
+declare(strict_types=1);
+
+require 'vendor/autoload.php';
+
 use KaririCode\Webhook\Secret;
 use KaririCode\Webhook\Signer;
 use KaririCode\Webhook\Verifier;
@@ -100,8 +150,9 @@ $key = Secret::generate();   // one per endpoint; reveal() gives the whsec_ form
 $message = WebhookMessage::create('invoice.paid', ['invoice' => 'inv_1042', 'total' => 129.9], new DateTimeImmutable());
 
 $headers = new Signer()->headers($message, new DateTimeImmutable(), $key);
-$webhook = new Verifier([$key])->verify($message->payload, $headers);
+$webhook = new Verifier([$key])->verify($message->payload, $headers);   // throws when anything does not match
 
+assert($webhook->id === $message->id);
 echo $webhook->id === $message->id ? "verified\n" : "tampered\n";                     // verified
 echo $webhook->message()->type, ' ', $webhook->message()->data['invoice'], "\n";   // invoice.paid inv_1042
 ```
@@ -136,6 +187,9 @@ if (!$processed->claim($webhook->id)) {   // a retry of a delivery already handl
 $jobs->push($webhook->message());       // the type, the time and the data
 http_response_code(204);
 ```
+
+Store the id and the job in one transaction. An id claimed just before a crash
+makes the next attempt look like a duplicate, and the event is lost.
 
 While a secret is rotated, the verifier takes both, the current one first:
 `new Verifier([$current, $previous])`. The tolerance, 300 seconds by
@@ -249,7 +303,7 @@ is a failure, and a few statuses say more.
 
 The default `RetrySchedule` is the example of the specification: after the
 first attempt, 5 seconds, 5 minutes, 30 minutes, then 2, 5, 10, 14, 20 and
-24 hours, each counted from the failure before it: 10 attempts over about
+24 hours, each counted from the start of the attempt before it: 10 attempts over about
 75 hours. Each delay moves by up to 20% either way, so deliveries that
 failed together do not come back together. A Retry-After header may
 lengthen a delay up to the longest one of the schedule, never shorten it.
@@ -296,6 +350,19 @@ var_dump($internal->permits('10.20.4.2'));        // bool(true)
 
 ## Limits
 
+- The address guard belongs to `StreamSender`. The dispatcher gives a `Sender`
+  of your own the URL without checking where the host points, so that sender,
+  or its proxy, must refuse internal addresses
+  ([ADR-004](docs/adr/ADR-004-sending-without-reaching-inward.md)).
+- An attempt may reach the endpoint and still count as failed, when its answer
+  is lost: a receiver can get the same message more than once, with the same id
+  ([ADR-005](docs/adr/ADR-005-outcomes-and-the-retry-schedule.md)).
+- A refused address is dead-lettered at once, without a retry, even when a wrong
+  DNS answer caused it
+  ([ADR-005](docs/adr/ADR-005-outcomes-and-the-retry-schedule.md)).
+- The verifier reads the Standard Webhooks headers only. A provider with a
+  signature scheme of its own needs its own check
+  ([ADR-001](docs/adr/ADR-001-the-standard-webhooks-v1-contract.md)).
 - Symmetric v1 signatures only: the asymmetric v2a scheme (ed25519, with
   the endpoint id in the signed content) is left for a later release
   ([ADR-001](docs/adr/ADR-001-the-standard-webhooks-v1-contract.md)).
@@ -332,7 +399,7 @@ var_dump($internal->permits('10.20.4.2'));        // bool(true)
 | `src/Core/Delivery` | 12 | `Dispatcher`, `DeliveryResult`, `Outcome`, `RetrySchedule`, `Endpoint`, `EndpointUrl`, `Sender`, `StreamSender`, `WebhookRequest`, `WebhookResponse`, and the internal `HttpStream`, `Deadline` |
 | `src/Core/Network` | 4 | `AddressPolicy`, `Resolver`, `SystemResolver`, and the internal `AddressRange` |
 | `src/Exception` | 39 | `WebhookCode`, `WebhookException`, the five interfaces of the blocks and 32 exceptions |
-| `tests` | 24 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
+| `tests` | 28 | Unit, Integration (a PHP HTTPS server in a child process), Conformance |
 
 Details: [docs/README.md](docs/README.md). Quality gates and measured
 results: [QD-V480](docs/quality/QD-V480-COMPLIANCE.md). Working on the
@@ -388,7 +455,7 @@ data on the failure (`$header`, `$limit`, `$maximum`, `$tolerance`,
 | WH-4123 | `InvalidRange` | `InvalidRangeException` (Configuration) | `malformed` | an allowed range that is not an address with an optional prefix |
 | WH-4124 | `InvalidTimeout` | `InvalidTimeoutException` (Configuration) | `outOfRange` | a timeout of 0 or less, or over 30 seconds |
 | WH-4125 | `InvalidTolerance` | `InvalidToleranceException` (Configuration) | `outOfRange` | a tolerance outside 1–3600 seconds |
-| WH-4126 | `InvalidSchedule` | `InvalidScheduleException` (Configuration) | `delayOutOfRange`, `jitterOutOfRange` | a delay outside 1 second to 7 days, or a jitter outside 0–0.5 |
+| WH-4126 | `InvalidSchedule` | `InvalidScheduleException` (Configuration) | `delayOutOfRange`, `jitterOutOfRange` | a delay outside 1 second to 7 days, or a jitter outside 0–50 percent |
 | WH-4127 | `InvalidAttempt` | `InvalidAttemptException` (Configuration) | `beyond` | an attempt the schedule does not have |
 | WH-4128 | `InvalidCaFile` | `InvalidCaFileException` (Configuration) | `unreadable` | a CA file that is not a readable file |
 | WH-4140 | `MissingHeader` | `MissingHeaderException` (Unauthenticated) | `named` | a webhook header missing |
@@ -424,19 +491,15 @@ try {
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and
-ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record,
-measured on the CI run of the revision, is
-[QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 1 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
 | KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 1 |
-| Error codes | WH 4100–4199 |
 
-The ASVS 5.0 requirements, one by one, with the tests behind them:
+The error codes are WH 4100–4199 ([Errors](#errors)). The ASVS 5.0 requirements, one by one, with the tests behind them:
 [SECURITY.md](SECURITY.md#asvs-50-requirement-map). The wire format
 follows the [Standard Webhooks specification](https://github.com/standard-webhooks/standard-webhooks/blob/main/spec/standard-webhooks.md).
 
@@ -458,7 +521,8 @@ not part of it
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
 (`kcode`): `devkit.php` pins them, `devkit.lock` locks what they install,
 and they run the configs committed at the root; nothing is in
-`require-dev`. Install kcode 1.14.0 once, on PHP 8.4, then:
+`require-dev`. Install once the `kcode` release that
+[ci.yml](.github/workflows/ci.yml) pins by version and SHA-256, then:
 
 ```bash
 composer install    # the runtime dependencies, from composer.lock
@@ -493,8 +557,7 @@ documentation, its links and their anchors.
 ## Documentation
 
 - [SPEC-001: kariricode/webhook 2.0.0](docs/spec/SPEC-001-webhook.md)
-- [Architecture decision records](docs/adr) (7)
-- [QD-V480-COMPLIANCE: kariricode/webhook](docs/quality/QD-V480-COMPLIANCE.md)
+- [Architecture decision records](docs/adr) (8)
 - [QD-V480-COMPLIANCE: kariricode/webhook](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/webhook](docs/quality/QD-V460-COMPLIANCE.md)
 - [KaririCode\Webhook — Documentation](docs/README.md)
@@ -503,7 +566,7 @@ documentation, its links and their anchors.
 
 A forged or replayed webhook fails verification: the signature binds the
 id, the time and the exact body, the comparison takes constant time, and
-an old timestamp is refused. A sender cannot be turned against its own
+an old timestamp is refused. `StreamSender` cannot be turned against its own
 network: every address of the host is checked, the connection goes to a
 checked one, TLS verifies the host name, and redirects are not followed
 (ASVS 5.0 V1.3.6, V12.3.2). Secrets never reach a dump, a log or a stack
