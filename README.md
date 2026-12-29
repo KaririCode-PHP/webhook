@@ -517,6 +517,18 @@ Message texts, the delays the jitter draws and the `User-Agent` text are
 not part of it
 ([ADR-006](docs/adr/ADR-006-scope-and-the-compatibility-promise.md)).
 
+3.1.0 makes one exception, for security: `AddressPolicy` refuses every IPv6
+address outside 2000::/3, except NAT64 of a public IPv4 address. 3.0.1
+refused the private ranges among them, but not all of these addresses. An
+attempt to one of them now fails with `AddressRejectedException` (WH-4160),
+and the dispatcher dead-letters the message. Endpoints on the public
+internet are not concerned, because their IPv6 addresses come from
+2000::/3. If you deliver to another range inside your own network, pass it
+to `AddressPolicy`, as in [The address guard](#the-address-guard). The
+change did not wait for 4.0, because until then a webhook could go to an
+address that is not public
+([ADR-004](docs/adr/ADR-004-sending-without-reaching-inward.md)).
+
 ## Development
 
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)

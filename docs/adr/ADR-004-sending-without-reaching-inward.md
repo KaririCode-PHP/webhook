@@ -103,3 +103,17 @@ counts a redirect as a failure.
 - RFC 6066 §3 (Server Name Indication); RFC 9110; RFC 9112.
 - WHATWG URL Standard, "ends in a number checker".
 - OWASP ASVS 5.0 V1.3.6, V12.1.1, V12.3.1, V12.3.2, V12.3.4.
+
+## Amendment — 3.1.0 (2026-12-28)
+
+3.0.1 had a list of IPv6 ranges that are not public, and permitted what the
+list missed. Since 3.1.0 the policy refuses all IPv6 outside 2000::/3,
+except NAT64 of a public IPv4 address, with `AddressRejectedException`
+(WH_4160), as *Decision* says.
+
+KaririCode Specification 4.11.0 §32.3 does not allow a minor version to
+narrow what it accepts, and makes no exception for security. It is
+therefore an exception of this package, and the README names it under
+*Compatibility*. It does not wait for 4.0, because until then a webhook
+could go to an address that is not public. A range that the application
+gives to `AddressPolicy` is permitted, as before.
