@@ -6,6 +6,12 @@ follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Documentation
+
+- The README, under *Compatibility*, and ADR-004 name what 3.1.0 refuses and
+  3.0.1 permitted, some IPv6 addresses outside 2000::/3, as the one exception
+  to the compatibility promise.
+
 ## [3.1.0] — 2026-12-28
 
 ### Security
