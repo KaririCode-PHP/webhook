@@ -107,10 +107,10 @@ V1, V11, V12 and V13.
 - Runtime dependencies: `kariricode/exception`, the family bases and the
   code table, which builds on `kariricode/contract` alone; `psr/clock`, an
   interface; and `ext-openssl`.
-- `composer.lock` is committed. `composer security` validates the manifest,
-  audits the runtime lock and the toolchain lock (`.kcode/composer.lock`)
-  for advisories, scans the tree for secrets and runs the fail-closed tests
-  (alone: `kcode test --group=fail-closed`).
+- `composer.lock` and `devkit.lock` are committed. `composer security`
+  validates the manifest, audits the runtime lock and the toolchain lock
+  (`.kcode/composer.lock`) for advisories, scans the tree for secrets and
+  runs the fail-closed tests (alone: `kcode test --group=fail-closed`).
 - `composer sbom` writes a CycloneDX document; CI keeps it as a build
   artifact.
 - CI installs kcode with a verified checksum, pins every action by its full
